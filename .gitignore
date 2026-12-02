@@ -24,3 +24,5 @@ build/shots/
 preview-*.png
 *.pyc
 __pycache__/
+build/web_payload.json
+build/web_model.json

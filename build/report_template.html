@@ -1,0 +1,1183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hotel Booking Cancellations — An Interactive Analysis</title>
+<meta name="description" content="An interactive analysis of 87,229 hotel bookings: cancellation patterns, a classifier comparison, and a live risk calculator.">
+<style>
+:root{
+  --navy:#1B2A41; --navy-2:#243752; --teal:#028090; --teal-2:#046b78; --teal-soft:#9FD3DA;
+  --paper:#F4F6F8; --card:#FFFFFF; --ink:#1F2937; --muted:#64748B; --line:#E2E8F0;
+  --amber:#B7791F; --red:#B23A48; --green:#2F7A5C;
+  --serif:Cambria, Georgia, "Times New Roman", serif;
+  --sans:Calibri, "Segoe UI", system-ui, -apple-system, sans-serif;
+  --shadow:0 1px 2px rgba(16,24,40,.05), 0 8px 24px -12px rgba(16,24,40,.18);
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{font-family:var(--serif);font-weight:600;color:var(--navy);line-height:1.2;margin:0}
+p{margin:0 0 1em}
+a{color:var(--teal-2)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 28px}
+section{padding:88px 0;border-top:1px solid var(--line)}
+section:first-of-type{border-top:0}
+.eyebrow{font-family:var(--sans);font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--teal-2);font-weight:700;margin-bottom:14px}
+h2{font-size:clamp(28px,3.4vw,40px);margin-bottom:14px}
+.lede{font-size:19px;color:#42526B;max-width:70ch;margin-bottom:36px}
+.muted{color:var(--muted)}
+.small{font-size:14.5px}
+
+/* progress + nav */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--teal),var(--teal-soft));z-index:60;transition:width .08s linear}
+header.nav{position:sticky;top:0;z-index:50;background:rgba(244,246,248,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav-in{max-width:1120px;margin:0 auto;padding:0 28px;display:flex;align-items:center;gap:22px;height:60px}
+.brand{font-family:var(--serif);font-weight:600;color:var(--navy);font-size:17px;letter-spacing:.01em;margin-right:auto}
+.brand span{color:var(--teal)}
+.nav a{font-size:14px;color:#516078;text-decoration:none;padding:6px 2px;border-bottom:2px solid transparent;transition:color .15s,border-color .15s}
+.nav a:hover{color:var(--navy)}
+.nav a.on{color:var(--navy);border-color:var(--teal)}
+@media(max-width:820px){.nav a{display:none}}
+
+/* hero */
+.hero{padding:84px 0 76px;background:radial-gradient(1200px 480px at 12% -10%, #E6F1F3 0%, transparent 60%), var(--paper)}
+.hero h1{font-size:clamp(36px,5.4vw,62px);letter-spacing:-.015em;max-width:19ch}
+.hero .sub{margin-top:20px;font-size:19.5px;color:#42526B;max-width:62ch}
+.badge{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:13px;color:#516078;margin-bottom:26px;box-shadow:var(--shadow)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--teal);display:inline-block}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:46px}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;box-shadow:var(--shadow)}
+.kpi .v{font-family:var(--serif);font-size:clamp(26px,3vw,34px);color:var(--navy);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.kpi .l{font-size:13.5px;color:var(--muted);margin-top:4px}
+.hint{margin-top:44px;font-size:14px;color:var(--muted);display:flex;align-items:center;gap:10px}
+.arrow{display:inline-block;animation:bob 1.8s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
+
+/* generic pieces */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+@media(max-width:900px){.grid-2,.grid-3{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px;box-shadow:var(--shadow)}
+.card h3{font-size:19px;margin-bottom:8px}
+.card .big{font-family:var(--serif);font-size:30px;color:var(--navy);font-variant-numeric:tabular-nums}
+.stat-row{display:flex;gap:34px;flex-wrap:wrap;margin:22px 0 6px}
+.stat-row div{min-width:120px}
+.stat-row .n{font-family:var(--serif);font-size:26px;color:var(--navy);font-variant-numeric:tabular-nums}
+.stat-row .k{font-size:13px;color:var(--muted)}
+.insight{display:flex;gap:12px;background:#F0F7F8;border-left:3px solid var(--teal);padding:14px 18px;border-radius:0 10px 10px 0;font-size:15.5px;color:#33465C;margin-top:20px}
+.insight b{color:var(--navy)}
+
+/* cleaning stepper */
+.stepper{display:grid;grid-template-columns:1.05fr .95fr;gap:32px;align-items:start}
+@media(max-width:900px){.stepper{grid-template-columns:1fr}}
+.rowsviz{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px;box-shadow:var(--shadow)}
+.big-number{font-family:var(--serif);font-size:52px;color:var(--navy);font-variant-numeric:tabular-nums;line-height:1.05}
+.bar-track{height:18px;background:#EDF1F5;border-radius:9px;overflow:hidden;margin:18px 0 10px;display:flex}
+.bar-keep{background:linear-gradient(90deg,var(--teal),#039aa9);height:100%;transition:width .45s cubic-bezier(.2,.7,.3,1)}
+.bar-lost{background:#E6B7BD;height:100%;transition:width .45s cubic-bezier(.2,.7,.3,1)}
+.step{display:flex;gap:14px;padding:14px 0;border-bottom:1px dashed var(--line)}
+.step:last-child{border-bottom:0}
+.step .num{flex:0 0 26px;height:26px;border-radius:50%;background:#EDF1F5;color:var(--muted);font-size:13px;display:grid;place-items:center;font-weight:700}
+.step.on .num{background:var(--teal);color:#fff}
+.step.on .t{color:var(--navy);font-weight:600}
+.step .t{font-size:15.5px}
+.step .d{font-size:14px;color:var(--muted);margin-top:2px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:26px;background:transparent;cursor:pointer;margin-top:18px}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:#DDE4EA}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--teal);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.25);margin-top:-7px}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:#DDE4EA}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--teal);border:3px solid #fff}
+
+/* tabs */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+.tabs button{font-family:var(--sans);font-size:14.5px;padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:#fff;color:#516078;cursor:pointer;transition:.15s}
+.tabs button:hover{border-color:#B9C6D2;color:var(--navy)}
+.tabs button[aria-selected=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.chart{min-height:300px}
+.hbar{margin:14px 0}
+.hbar .top{display:flex;justify-content:space-between;font-size:14.5px;margin-bottom:6px;gap:12px}
+.hbar .top .val{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.hbar .track{height:12px;background:#EDF1F5;border-radius:6px;overflow:hidden}
+.hbar .fill{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--teal),#039aa9);width:0;transition:width .7s cubic-bezier(.2,.7,.3,1)}
+.hbar:hover .fill{filter:brightness(1.06)}
+.legend{display:flex;gap:18px;font-size:13.5px;color:var(--muted);margin-top:10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+
+/* model section */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:26px}
+@media(max-width:900px){.split{grid-template-columns:1fr}}
+.split .card{border-top:3px solid var(--teal)}
+.split .card.test{border-top-color:var(--navy)}
+.pill{display:inline-block;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:22px 0}
+@media(max-width:760px){.metrics{grid-template-columns:repeat(2,1fr)}}
+.metric{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.metric .n{font-family:var(--serif);font-size:27px;color:var(--navy);font-variant-numeric:tabular-nums}
+.metric .k{font-size:13px;color:var(--muted)}
+.cm{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;font-size:14px;max-width:520px}
+.cm .h{color:var(--muted);font-size:12.5px;text-align:center;align-self:end;padding-bottom:2px}
+.cm .cell{background:#F5F8FA;border-radius:10px;padding:14px;text-align:center;font-variant-numeric:tabular-nums}
+.cm .cell b{display:block;font-family:var(--serif);font-size:22px;color:var(--navy)}
+.cm .cell.good{background:#EAF6F2}
+.cm .cell.bad{background:#FBEEEF}
+.cm .rl{color:var(--muted);font-size:12.5px;writing-mode:vertical-rl;transform:rotate(180deg);text-align:center}
+
+/* results table */
+.tablewrap{overflow-x:auto}
+table.models{width:100%;min-width:560px;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+table.models th{text-align:left;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:14px 18px;border-bottom:1px solid var(--line);background:#FAFBFC}
+table.models td{padding:16px 18px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+table.models tr:last-child td{border-bottom:0}
+table.models tbody tr{cursor:pointer;transition:background .15s}
+table.models tbody tr:hover{background:#F6FBFC}
+table.models tbody tr.sel{background:#EDF7F8;box-shadow:inset 3px 0 0 var(--teal)}
+table.models .nm{font-weight:600;color:var(--navy)}
+.tag{font-size:11.5px;padding:3px 9px;border-radius:999px;background:#EDF1F5;color:#516078;font-weight:700;letter-spacing:.03em}
+.tag.best{background:#E4F4F0;color:#1F6B52}
+
+/* calculator */
+.calc{display:grid;grid-template-columns:1.02fr .98fr;gap:28px;align-items:start}
+@media(max-width:900px){.calc{grid-template-columns:1fr}}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:13.5px;color:#516078;margin-bottom:6px;font-weight:600}
+.field .row{display:flex;align-items:center;gap:12px}
+.field input[type=number],.field select{font-family:var(--sans);font-size:15.5px;padding:9px 12px;border:1px solid #CBD5E1;border-radius:9px;background:#fff;color:var(--ink);width:100%}
+.field input[type=number]{max-width:130px}
+.field input[type=range]{margin-top:6px}
+.field .out{font-size:14px;color:var(--muted);min-width:64px;text-align:right;font-variant-numeric:tabular-nums}
+select:focus,input:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.result{background:var(--navy);color:#fff;border-radius:var(--radius);padding:30px;position:relative;overflow:hidden;box-shadow:0 18px 40px -24px rgba(27,42,65,.7)}
+.result:before{content:"";position:absolute;right:-70px;top:-70px;width:200px;height:200px;border-radius:50%;background:rgba(159,211,218,.13)}
+.result .lbl{font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:#9FB3C8;font-weight:700}
+.result .prob{font-family:var(--serif);font-size:clamp(48px,7vw,68px);line-height:1;margin:10px 0 4px;font-variant-numeric:tabular-nums}
+.result .verdict{font-size:16px;color:#D7E1EA;margin-bottom:22px;min-height:24px}
+.gauge{position:relative;height:12px;border-radius:7px;background:linear-gradient(90deg,#2F7A5C 0%,#2F7A5C 30%,#B7791F 52%,#B23A48 74%,#8E2431 100%);opacity:.95}
+.gauge .mark{position:absolute;top:-6px;width:3px;height:24px;background:#fff;border-radius:2px;box-shadow:0 0 0 2px rgba(27,42,65,.35);transition:left .35s cubic-bezier(.2,.7,.3,1)}
+.gauge .cut{position:absolute;top:-9px;height:30px;border-left:2px dashed #9FB3C8;transition:left .3s}
+.gscale{display:flex;justify-content:space-between;font-size:12px;color:#9FB3C8;margin-top:8px}
+.ref{margin-top:22px;border-top:1px solid rgba(255,255,255,.14);padding-top:16px;font-size:14.5px;color:#D7E1EA}
+.ref b{color:#fff}
+.ref .n{font-family:var(--serif);font-size:24px;color:#fff;font-variant-numeric:tabular-nums}
+.caveat{margin-top:14px;font-size:12.8px;color:#93A7BC;line-height:1.5}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.chips button{font-family:var(--sans);font-size:13.5px;padding:7px 13px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:#D7E1EA;cursor:pointer}
+.chips button:hover{background:rgba(255,255,255,.14)}
+.loading{font-size:14px;color:var(--muted)}
+
+/* limits */
+.two-col{columns:2;column-gap:36px}
+@media(max-width:860px){.two-col{columns:1}}
+.two-col p{break-inside:avoid}
+.refs{font-size:14.5px;color:var(--muted)}
+.refs li{margin-bottom:8px}
+footer{padding:40px 0 60px;border-top:1px solid var(--line);font-size:13.5px;color:var(--muted)}
+
+/* tooltip */
+#tip{position:fixed;z-index:80;pointer-events:none;background:var(--navy);color:#fff;font-size:13px;padding:8px 11px;border-radius:8px;box-shadow:0 8px 20px rgba(16,24,40,.28);opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s;max-width:240px;line-height:1.45}
+#tip.on{opacity:1;transform:translateY(0)}
+
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  *,*:before,*:after{animation:none!important;transition:none!important}
+  .reveal{opacity:1;transform:none}
+}
+@media print{
+  .reveal{opacity:1!important;transform:none!important}
+  header.nav,#progress,.hint,.tabs,.chips{display:none}
+  body{background:#fff}
+  section{padding:24px 0;break-inside:avoid}
+  .result{background:#1B2A41!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
+<div id="progress" aria-hidden="true"></div>
+
+<header class="nav">
+  <div class="nav-in">
+    <div class="brand">Kanya<span>–</span>Kanya</div>
+    <a href="#overview" class="on">Overview</a>
+    <a href="#data">Data</a>
+    <a href="#patterns">Patterns</a>
+    <a href="#model">Model</a>
+    <a href="#calculator">Calculator</a>
+    <a href="#limits">Limits</a>
+  </div>
+</header>
+
+<main>
+<!-- ============================ HERO ============================ -->
+<section id="overview" class="hero">
+  <div class="wrap">
+    <span class="badge"><span class="dot"></span> Hotel booking data · 2015–2017 · Portugal</span>
+    <h1>Why guests cancel — and how early we can tell</h1>
+    <p class="sub">A cancellation costs a room that could have been sold. This analysis looks at 87,229 cleaned bookings to find where cancellations concentrate, compares three classifiers on a held-out year, and lets you score a booking yourself.</p>
+
+    <div class="kpis">
+      <div class="kpi"><div class="v" data-count="87229" data-format="int">0</div><div class="l">bookings analysed</div></div>
+      <div class="kpi"><div class="v" data-count="27.52" data-format="pct1">0%</div><div class="l">cancelled</div></div>
+      <div class="kpi"><div class="v" data-count="106.52" data-format="money">€0</div><div class="l">average daily rate</div></div>
+      <div class="kpi"><div class="v" data-count="22968800" data-format="million">€0</div><div class="l">room revenue realised</div></div>
+    </div>
+
+    <div class="hint"><span class="arrow">↓</span> Scroll. Tabs, sliders and the calculator are all live.</div>
+  </div>
+</section>
+
+<!-- ============================ PROBLEM ============================ -->
+<section id="problem">
+  <div class="wrap">
+    <div class="eyebrow">The question</div>
+    <h2>A rate is not a warning</h2>
+    <p class="lede">Counting cancellations after the fact tells you how bad last year was. A hotel needs the opposite: a number attached to a booking while there is still time to act on it.</p>
+
+    <div class="grid-2">
+      <div class="card reveal">
+        <h3>Descriptive</h3>
+        <p class="muted small">What happened.</p>
+        <p>27.5% of bookings were cancelled — <b id="lostRevenue">€11.48M</b> of booked room value that was never realised. August runs at 32.2%, November at 21.2%. Bookings made more than 180 days ahead cancel far more often than bookings made a week ahead.</p>
+        <p class="small muted" style="margin-bottom:0">Useful for budgeting and staffing, useless at the front desk on a Tuesday morning.</p>
+      </div>
+      <div class="card reveal">
+        <h3>Predictive</h3>
+        <p class="muted small">What is likely to happen.</p>
+        <p>A model reads the booking as it is entered — lead time, rate, segment, deposit, guest count — and returns a probability of cancellation before the guest arrives.</p>
+        <p class="small muted" style="margin-bottom:0">Then the hotel decides: overbook slightly, ask for a deposit, send a reminder, or hold the room.</p>
+      </div>
+    </div>
+
+    <div class="insight reveal"><span>◆</span><div><b>The honest target.</b> Not "predict every cancellation" — catch as many as possible without flagging so many good bookings that the front desk stops trusting the flag.</div></div>
+  </div>
+</section>
+
+<!-- ============================ DATA ============================ -->
+<section id="data">
+  <div class="wrap">
+    <div class="eyebrow">The data</div>
+    <h2>From 119,390 raw rows to 87,229 usable ones</h2>
+    <p class="lede">The raw file is two years of real hotel records. Drag the slider to walk through each cleaning decision and watch the row count move.</p>
+
+    <div class="stepper">
+      <div class="reveal">
+        <div class="step" data-step="0">
+          <div class="num">1</div>
+          <div><div class="t">Start with the raw export</div><div class="d">119,390 rows, 32 columns, 2015–2017.</div></div>
+        </div>
+        <div class="step" data-step="1">
+          <div class="num">2</div>
+          <div><div class="t">Remove exact duplicate rows</div><div class="d">31,994 duplicates — 26.8% of the file, created when the same booking was exported twice. No information is lost.</div></div>
+        </div>
+        <div class="step" data-step="2">
+          <div class="num">3</div>
+          <div><div class="t">Fill genuine missing values</div><div class="d">Company and agent blanks become "Not applicable"/"No agent"; missing country becomes "Unknown"; missing children becomes 0.</div></div>
+        </div>
+        <div class="step" data-step="3">
+          <div class="num">4</div>
+          <div><div class="t">Drop impossible bookings</div><div class="d">1 negative room rate and 166 bookings with zero guests. These cannot describe a real stay, so they are removed rather than repaired.</div></div>
+        </div>
+        <input type="range" id="cleanRange" min="0" max="3" step="1" value="3" aria-label="Cleaning step">
+      </div>
+
+      <div class="rowsviz reveal">
+        <div class="pill" id="stepLabel">Step 4 of 4</div>
+        <div class="big-number" id="rowCount">87,229</div>
+        <div class="muted small" id="rowNote">rows kept · 24,009 cancellations (27.5%)</div>
+        <div class="bar-track" aria-hidden="true">
+          <div class="bar-keep" id="barKeep" style="width:73%"></div>
+          <div class="bar-lost" id="barLost" style="width:27%"></div>
+        </div>
+        <div class="legend"><span><i style="background:#E6B7BD"></i>removed</span><span><i style="background:#028090"></i>kept</span></div>
+
+        <div class="stat-row">
+          <div><div class="n">1</div><div class="k">negative ADR</div></div>
+          <div><div class="n">166</div><div class="k">zero-guest bookings</div></div>
+          <div><div class="n">0</div><div class="k">missing in model columns</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="insight reveal"><span>◆</span><div><b>27.5%, not 37%.</b> The well-known 37% figure counts duplicates. Once they are removed the true rate is 27.5% — every number on this page uses the cleaned data.</div></div>
+  </div>
+</section>
+
+<!-- ============================ PATTERNS ============================ -->
+<section id="patterns">
+  <div class="wrap">
+    <div class="eyebrow">Exploratory analysis</div>
+    <h2>Where cancellations actually sit</h2>
+    <p class="lede">Four views of the same 87,229 bookings. Switch between them; hover any bar for the exact count and rate.</p>
+
+    <div class="card">
+      <div class="tabs" role="tablist" id="edaTabs">
+        <button role="tab" aria-selected="true" data-view="month">Month</button>
+        <button role="tab" aria-selected="false" data-view="lead">Lead time</button>
+        <button role="tab" aria-selected="false" data-view="segment">Market segment</button>
+        <button role="tab" aria-selected="false" data-view="hotel">Hotel type</button>
+        <button role="tab" aria-selected="false" data-view="deposit">Deposit</button>
+      </div>
+      <div class="chart" id="edaChart"></div>
+      <div class="insight" id="edaInsight" style="margin-top:22px"><span>◆</span><div></div></div>
+    </div>
+
+    <div class="grid-2" style="margin-top:26px">
+      <div class="card reveal">
+        <h3>What correlates with cancelling</h3>
+        <p class="small muted" style="margin-bottom:14px">Correlation with the cancellation flag, all cleaned bookings.</p>
+        <div id="corrChart"></div>
+      </div>
+      <div class="card reveal">
+        <h3>Three signals worth acting on</h3>
+        <div class="hbar"><div class="top"><span>No special requests</span><span class="val">33.3%</span></div><div class="track"><div class="fill" style="width:88%"></div></div></div>
+        <div class="hbar"><div class="top"><span>Two or more special requests</span><span class="val">20.4%</span></div><div class="track"><div class="fill" style="width:54%"></div></div></div>
+        <div style="height:14px"></div>
+        <div class="hbar"><div class="top"><span>First-time guest</span><span class="val">28.3%</span></div><div class="track"><div class="fill" style="width:75%"></div></div></div>
+        <div class="hbar"><div class="top"><span>Repeat guest</span><span class="val">7.7%</span></div><div class="track"><div class="fill" style="width:20%"></div></div></div>
+        <div style="height:14px"></div>
+        <div class="hbar"><div class="top"><span>Non-refundable deposit</span><span class="val">94.7%</span></div><div class="track"><div class="fill" style="width:100%;background:linear-gradient(90deg,#B23A48,#8E2431)"></div></div></div>
+        <div class="hbar"><div class="top"><span>No deposit</span><span class="val">26.7%</span></div><div class="track"><div class="fill" style="width:28%"></div></div></div>
+        <p class="small muted" style="margin-top:16px;margin-bottom:0">Non-refundable bookings cancel almost always — which sounds backwards until you see it is 1,038 bookings, many made by travel agents who rebook. Small group, strong signal.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ MODEL ============================ -->
+<section id="model">
+  <div class="wrap">
+    <div class="eyebrow">Modelling</div>
+    <h2>Train on the past, test on a year it has never seen</h2>
+    <p class="lede">A random split would let the model peek at the same season it is tested on. Splitting by time is what the hotel actually faces.</p>
+
+    <div class="split">
+      <div class="card">
+        <div class="pill">Training set</div>
+        <div class="big" style="margin-top:6px">55,597 bookings</div>
+        <div class="muted small">2015–2016 · 25.0% cancelled</div>
+      </div>
+      <div class="card test">
+        <div class="pill">Test set</div>
+        <div class="big" style="margin-top:6px">31,632 bookings</div>
+        <div class="muted small">2017 · 31.9% cancelled</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card reveal">
+        <h3>The cutoff decides the trade-off</h3>
+        <p class="small muted">The model outputs a probability. Where you draw the line is a business decision, not a statistical one. Drag it — every number below is recomputed from the test year.</p>
+        <div class="field">
+          <label for="cutRange">Flag a booking when the probability is at least <span id="cutVal">0.42</span></label>
+          <input type="range" id="cutRange" min="5" max="95" step="1" value="42">
+        </div>
+        <div class="metrics">
+          <div class="metric"><div class="n" id="mP">—</div><div class="k">precision</div></div>
+          <div class="metric"><div class="n" id="mR">—</div><div class="k">recall</div></div>
+          <div class="metric"><div class="n" id="mF">—</div><div class="k">F1</div></div>
+          <div class="metric"><div class="n" id="mA">—</div><div class="k">accuracy</div></div>
+        </div>
+        <div class="cm" id="cmGrid"></div>
+        <p class="small muted" style="margin-top:14px;margin-bottom:0" id="cutNote"></p>
+      </div>
+
+      <div class="card reveal">
+        <h3>Precision, recall and F1 across cutoffs</h3>
+        <p class="small muted">Higher cutoff: fewer flags, more of them correct. Lower cutoff: more cancellations caught, more false alarms.</p>
+        <div id="curveChart"></div>
+        <div class="legend">
+          <span><i style="background:#028090"></i>precision</span>
+          <span><i style="background:#1B2A41"></i>recall</span>
+          <span><i style="background:#B7791F"></i>F1</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="insight reveal"><span>◆</span><div><b>Why not just use the default 0.5?</b> The models were tuned on training data and 0.5 is arbitrary. Each cutoff here is the one that maximised F1 on the training year — chosen before the test year was touched.</div></div>
+  </div>
+</section>
+
+<!-- ============================ RESULTS ============================ -->
+<section id="results">
+  <div class="wrap">
+    <div class="eyebrow">Results</div>
+    <h2>Three models, one test year</h2>
+    <p class="lede">Click a row to load that model into the cutoff explorer above and see its curve.</p>
+
+    <div class="tablewrap">
+    <table class="models" id="modelTable">
+      <thead><tr><th>Model</th><th>Cutoff</th><th>Precision</th><th>Recall</th><th>F1</th><th>Accuracy</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    </div>
+
+    <div class="grid-2" style="margin-top:26px">
+      <div class="card reveal">
+        <h3>The result is uncomfortable, and worth saying out loud</h3>
+        <p>The logistic regression wins on F1 (0.621) and on recall (0.685) — it catches the most cancellations. The random forest is the most accurate overall (75.6%) but the least sensitive: it misses a third of real cancellations.</p>
+        <p style="margin-bottom:0">Accuracy flatters the forest because most bookings do not cancel. For the hotel, a missed cancellation is the expensive error, so F1 and recall matter more than accuracy.</p>
+      </div>
+      <div class="card reveal">
+        <h3>So why does the calculator use the forest?</h3>
+        <p>Because the question changed. Ranking bookings is what F1 measures. Quoting "this booking has a 62% chance of cancelling" needs the probability itself to be trustworthy.</p>
+        <p style="margin-bottom:0">The logistic model overshoots badly on individual bookings — about 72% for a booking whose comparable group cancels 42% of the time. The forest lands near 48%. Right tool, different job.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ CALCULATOR ============================ -->
+<section id="calculator">
+  <div class="wrap">
+    <div class="eyebrow">Try it</div>
+    <h2>Score a booking</h2>
+    <p class="lede">The same random forest from the notebook, running in this page. Change anything and the probability updates.</p>
+
+    <div class="calc">
+      <div class="card">
+        <div class="field">
+          <label for="inHotel">Hotel</label>
+          <select id="inHotel"></select>
+        </div>
+        <div class="field">
+          <label for="inLead">Lead time — days between booking and arrival</label>
+          <div class="row">
+            <input type="range" id="inLead" min="0" max="365" step="1" value="100" style="flex:1">
+            <span class="out" id="inLeadOut">100 d</span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="inAdr">Average daily rate (€)</label>
+          <div class="row">
+            <input type="range" id="inAdr" min="0" max="400" step="5" value="100" style="flex:1">
+            <span class="out" id="inAdrOut">€100</span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="inAdults">Adults</label>
+          <select id="inAdults"></select>
+        </div>
+        <div class="field">
+          <label for="inDeposit">Deposit type</label>
+          <select id="inDeposit"></select>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label for="inSegment">Market segment</label>
+          <select id="inSegment"></select>
+        </div>
+      </div>
+
+      <div class="result" id="calcResult" aria-live="polite">
+        <div class="lbl">Cancellation risk</div>
+        <div class="prob" id="outProb">—</div>
+        <div class="verdict" id="outVerdict">Loading the model…</div>
+        <div class="gauge">
+          <div class="mark" id="gaugeMark" style="left:0"></div>
+          <div class="cut" id="gaugeCut" style="left:42%"></div>
+        </div>
+        <div class="gscale"><span>0%</span><span>cutoff 42%</span><span>100%</span></div>
+        <div class="ref">
+          <div>Bookings like this one actually cancelled</div>
+          <div class="n" id="outRef">—</div>
+          <div class="small" id="outRefNote" style="color:#93A7BC"></div>
+        </div>
+        <div class="chips">
+          <button type="button" data-preset="early">Booked 10 days out</button>
+          <button type="button" data-preset="late">Booked 300 days out</button>
+          <button type="button" data-preset="group">Group, non-refundable</button>
+        </div>
+        <div class="caveat">Forest trained on 2015–2016, 60 of the notebook's 200 trees to keep this file a sensible size. Compared with the full forest, probabilities differ by about 2 points on average. Not a booking system — a decision aid.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ LIMITS ============================ -->
+<section id="limits">
+  <div class="wrap">
+    <div class="eyebrow">Caveats</div>
+    <h2>What this analysis cannot tell you</h2>
+
+    <div class="two-col">
+      <p><b>Two hotels are not the industry.</b> The data comes from two Portuguese properties. Seasonality, segments and deposit habits are local. A model trained here should be validated before it is pointed at another property.</p>
+      <p><b>Correlation is not cause.</b> Long lead times are associated with cancellation, but shortening lead times would not mechanically reduce cancellations — the guests who book early differ from those who book last-minute.</p>
+      <p><b>The test year is unusual.</b> Cancellation rate rises from 25.0% (training) to 31.9% (2017). The model therefore underestimates risk on the newer data, and performance would drift further if the market shifted.</p>
+      <p><b>Non-refundable is a trap for the naive reading.</b> 94.7% of those bookings cancel, but there are only 1,038 of them. A model can learn a very confident rule from a very small group; the forest still gives it weight.</p>
+      <p><b>Removed rows matter.</b> 31,994 duplicates and 167 impossible bookings were dropped. Duplicates are an export artefact, but if they were real repeat entries, the true cancellation rate would differ.</p>
+      <p><b>Ethics.</b> A risk score is not a reason to deny service. Using it to refuse bookings, or to charge guests differently on the basis of country, would be both unfair and, in the EU, legally exposed. The score should inform capacity and deposit policy, not individual treatment.</p>
+    </div>
+
+    <h3 style="margin-top:44px">References</h3>
+    <ol class="refs">
+      <li>Antonio, Almeida and Nunes (2019). <i>Hotel booking demand datasets.</i> Data in Brief, 22, 41–49.</li>
+      <li>scikit-learn developers. <i>Preprocessing data; model evaluation; ensemble methods.</i> scikit-learn documentation.</li>
+      <li>Pedregosa et al. (2011). <i>Scikit-learn: Machine learning in Python.</i> JMLR 12, 2825–2830.</li>
+      <li>Project notebook: <span class="muted">hotel_bookings_DS.ipynb</span> — cleaning, modelling and evaluation, all outputs reproducible.</li>
+    </ol>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    Kanya–Kanya Integrated Final Project · Business Analytics &amp; Data Science · all figures computed from <span class="muted">hotel_bookings_cleaned.csv</span> (87,229 rows).
+  </div>
+</footer>
+
+<div id="tip" role="status" aria-live="polite"></div>
+
+<script id="payload" type="application/json">__PAYLOAD__</script>
+<script id="modelBlob" type="application/json">__MODEL__</script>
+
+<script>
+(function () {
+  "use strict";
+  var DATA = JSON.parse(document.getElementById("payload").textContent);
+  var MODEL = JSON.parse(document.getElementById("modelBlob").textContent);
+  var M = DATA.meta;
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* headline figures come from the payload, never from the markup */
+  var KPI = document.querySelectorAll(".kpi .v");
+  if (KPI.length === 4) {
+    KPI[0].setAttribute("data-count", M.clean);
+    KPI[1].setAttribute("data-count", (M.rate * 100).toFixed(2));
+    KPI[2].setAttribute("data-count", M.avgAdr.toFixed(2));
+    KPI[3].setAttribute("data-count", M.revenue);
+  }
+  var lost = document.getElementById("lostRevenue");
+  if (lost) lost.textContent = "€" + (M.revenueLost / 1e6).toFixed(2) + "M";
+  var zeroAdr = document.querySelector('.stat-row div:nth-child(1) .n');
+  var zeroGuests = document.querySelector('.stat-row div:nth-child(2) .n');
+  if (zeroAdr) zeroAdr.textContent = M.negAdr;
+  if (zeroGuests) zeroGuests.textContent = M.zeroGuests;
+
+  /* ---------------------------------------------------------- helpers */
+  function $(id) { return document.getElementById(id); }
+  function fmtInt(n) { return Math.round(n).toLocaleString("en-US"); }
+  function pct(x, d) { return (x * 100).toFixed(d === undefined ? 1 : d) + "%"; }
+  function money(n) { return "€" + n.toLocaleString("en-US", { maximumFractionDigits: 0 }); }
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined) n.textContent = text;
+    return n;
+  }
+  function txt(node, s) { node.textContent = s; }
+
+  /* tooltip */
+  var tip = $("tip");
+  function showTip(html, x, y) {
+    tip.innerHTML = html;
+    tip.classList.add("on");
+    var r = tip.getBoundingClientRect();
+    var left = Math.min(Math.max(12, x - r.width / 2), window.innerWidth - r.width - 12);
+    var top = y - r.height - 14;
+    if (top < 8) top = y + 18;
+    tip.style.left = left + "px";
+    tip.style.top = top + "px";
+  }
+  function hideTip() { tip.classList.remove("on"); }
+  document.addEventListener("mouseover", function (e) {
+    var t = e.target.closest("[data-tip]");
+    if (t) showTip(t.getAttribute("data-tip"), e.clientX, e.clientY);
+  });
+  document.addEventListener("mousemove", function (e) {
+    var t = e.target.closest("[data-tip]");
+    if (t) showTip(t.getAttribute("data-tip"), e.clientX, e.clientY);
+  });
+  document.addEventListener("mouseout", function (e) {
+    if (e.target.closest("[data-tip]")) hideTip();
+  });
+
+  /* ---------------------------------------------------------- chrome */
+  var progress = $("progress");
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll(".nav a"));
+  var sections = navLinks.map(function (a) { return document.querySelector(a.getAttribute("href")); });
+  function onScroll() {
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    progress.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + "%";
+    var y = h.scrollTop + 120, current = 0;
+    sections.forEach(function (s, i) { if (s && s.offsetTop <= y) current = i; });
+    navLinks.forEach(function (a, i) { a.classList.toggle("on", i === current); });
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  /* scroll sweep rather than IntersectionObserver: works in a hidden tab,
+     in print preview, and without any observer support */
+  var pending = Array.prototype.slice.call(document.querySelectorAll(".reveal, [data-count]"));
+  function sweep() {
+    if (!pending.length) return;
+    var vh = window.innerHeight || 800;
+    pending = pending.filter(function (n) {
+      var r = n.getBoundingClientRect();
+      if (r.top < vh * 0.94 && r.bottom > -40) {
+        n.classList.add("in");
+        if (n.hasAttribute("data-count")) countUp(n);
+        return false;
+      }
+      return true;
+    });
+  }
+  window.addEventListener("scroll", sweep, { passive: true });
+  document.addEventListener("scroll", sweep, { passive: true });
+  window.addEventListener("resize", sweep);
+  window.addEventListener("load", sweep);
+  window.addEventListener("beforeprint", function () {
+    pending.forEach(function (n) { n.classList.add("in"); });
+    pending = [];
+  });
+  sweep();
+  requestAnimationFrame(sweep);
+  /* last resort: never leave content faded out if no scroll event ever arrives */
+  setTimeout(function () {
+    pending.forEach(function (n) {
+      n.classList.add("in");
+      if (n.hasAttribute("data-count")) countUp(n);
+    });
+    pending = [];
+  }, 2600);
+
+  function countUp(node) {
+    var target = parseFloat(node.getAttribute("data-count"));
+    var kind = node.getAttribute("data-format");
+    var dur = reduced ? 0 : 1100, t0 = performance.now();
+    function final() {
+      node.textContent = kind === "int" ? fmtInt(target) : kind === "pct1" ? target.toFixed(1) + "%" :
+        kind === "money" ? "€" + target.toFixed(2) : "€" + (target / 1e6).toFixed(2) + "M";
+    }
+    /* if the tab is hidden rAF is throttled; make sure the number still lands */
+    setTimeout(function () { if (node.textContent.indexOf("€0") === 0 || /^[0%]/.test(node.textContent)) final(); }, dur + 500);
+    function frame(t) {
+      var k = dur ? Math.min(1, (t - t0) / dur) : 1;
+      var eased = 1 - Math.pow(1 - k, 3);
+      var v = target * eased;
+      if (kind === "int") node.textContent = fmtInt(v);
+      else if (kind === "pct1") node.textContent = v.toFixed(1) + "%";
+      else if (kind === "money") node.textContent = "€" + v.toFixed(2);
+      else if (kind === "million") node.textContent = "€" + (v / 1e6).toFixed(2) + "M";
+      if (k < 1) requestAnimationFrame(frame);
+    }
+    if (dur) requestAnimationFrame(frame); else final();
+  }
+
+  /* ---------------------------------------------------------- cleaning stepper */
+  var STEPS = [
+    { label: "Step 1 of 4", rows: M.raw, note: "raw rows read from the export", desc: "Raw file, before any cleaning." },
+    { label: "Step 2 of 4", rows: M.afterDedupe, note: "rows after removing " + fmtInt(M.dupes) + " duplicates", desc: "" },
+    { label: "Step 3 of 4", rows: M.afterDedupe, note: "missing values filled — row count unchanged", desc: "" },
+    { label: "Step 4 of 4", rows: M.clean, note: "rows kept · " + fmtInt(M.cancelled) + " cancellations (" + pct(M.rate) + ")", desc: "" }
+  ];
+  var range = $("cleanRange");
+  function renderStep(i) {
+    var s = STEPS[i];
+    txt($("stepLabel"), s.label);
+    txt($("rowCount"), fmtInt(s.rows));
+    txt($("rowNote"), s.note);
+    var kept = s.rows / M.raw;
+    $("barKeep").style.width = (kept * 100).toFixed(1) + "%";
+    $("barLost").style.width = ((1 - kept) * 100).toFixed(1) + "%";
+    document.querySelectorAll(".step").forEach(function (n) {
+      n.classList.toggle("on", Number(n.getAttribute("data-step")) === i);
+    });
+  }
+  range.addEventListener("input", function () { renderStep(Number(range.value)); });
+  renderStep(3);
+
+  /* ---------------------------------------------------------- EDA */
+  var edaChart = $("edaChart");
+  var edaInsight = $("edaInsight").querySelector("div");
+  var VIEWS = {
+    month: { title: "Bookings and cancellation rate by month" },
+    lead: { title: "Cancellation rate by lead time" },
+    segment: { title: "Cancellation rate by market segment" },
+    hotel: { title: "Cancellation rate by hotel type" },
+    deposit: { title: "Cancellation rate by deposit type" }
+  };
+
+  function hbars(data, opts) {
+    var max = Math.max.apply(null, data.map(function (d) { return d.n; }));
+    var box = el("div");
+    data.forEach(function (d) {
+      var row = el("div", "hbar");
+      var top = el("div", "top");
+      top.appendChild(el("span", null, d.label));
+      var v = el("span", "val", fmtInt(d.n) + " bookings · " + pct(d.rate));
+      top.appendChild(v);
+      var track = el("div", "track");
+      var fill = el("div", "fill");
+      fill.style.width = "0%";
+      track.appendChild(fill);
+      row.appendChild(top);
+      row.appendChild(track);
+      row.setAttribute("data-tip", d.label + ": " + fmtInt(d.n) + " bookings, " + pct(d.rate) + " cancelled");
+      box.appendChild(row);
+      requestAnimationFrame(function () {
+        fill.style.width = Math.max(2, (d.n / max) * 100) + "%";
+        if (opts && opts.riskColors) {
+          fill.style.background = d.rate > 0.5
+            ? "linear-gradient(90deg,#B23A48,#8E2431)"
+            : "linear-gradient(90deg,#028090,#039aa9)";
+        }
+      });
+    });
+    return box;
+  }
+
+  function monthlyChart() {
+    var data = DATA.monthly;
+    var W = 760, H = 320, padL = 56, padR = 56, padT = 20, padB = 44;
+    var iw = W - padL - padR, ih = H - padT - padB;
+    var maxN = Math.max.apply(null, data.map(function (d) { return d.n; }));
+    var svg = svgEl(W, H);
+    var maxR = 0.36;
+    for (var g = 0; g <= 4; g++) {
+      var y = padT + ih - (ih * g / 4);
+      svg.appendChild(line(padL, y, W - padR, y, "#EDF1F5", 1));
+      svg.appendChild(label(padL - 10, y + 4, fmtInt(maxN * g / 4), "end", 11, "#8A97A6"));
+      svg.appendChild(label(W - padR + 10, y + 4, Math.round(maxR * 100 * g / 4) + "%", "start", 11, "#8A97A6"));
+    }
+    var bw = iw / data.length * 0.58;
+    var pts = [];
+    data.forEach(function (d, i) {
+      var cx = padL + iw * (i + 0.5) / data.length;
+      var bh = (d.n / maxN) * ih;
+      var rect = svgEl2("rect", {
+        x: cx - bw / 2, y: padT + ih - bh, width: bw, height: bh, rx: 4,
+        fill: "#9FD3DA", "data-tip": d.month + ": " + fmtInt(d.n) + " bookings, " + pct(d.rate) + " cancelled"
+      });
+      svg.appendChild(rect);
+      svg.appendChild(label(cx, H - padB + 18, d.month.slice(0, 3), "middle", 11.5, "#8A97A6"));
+      pts.push([cx, padT + ih - (d.rate / maxR) * ih]);
+    });
+    var path = pts.map(function (p, i) { return (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1); }).join(" ");
+    svg.appendChild(svgEl2("path", { d: path, fill: "none", stroke: "#1B2A41", "stroke-width": 2.2, "stroke-linejoin": "round" }));
+    pts.forEach(function (p, i) {
+      var c = svgEl2("circle", { cx: p[0], cy: p[1], r: 4.5, fill: "#fff", stroke: "#1B2A41", "stroke-width": 2,
+        "data-tip": data[i].month + ": " + pct(data[i].rate) + " cancelled" });
+      svg.appendChild(c);
+    });
+    return svg;
+  }
+
+  function svgEl(W, H) {
+    return svgEl2("svg", { viewBox: "0 0 " + W + " " + H, width: "100%", role: "img", style: "display:block" });
+  }
+  function svgEl2(tag, attrs) {
+    var n = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (var k in attrs) n.setAttribute(k, attrs[k]);
+    return n;
+  }
+  function line(x1, y1, x2, y2, stroke, w) {
+    return svgEl2("line", { x1: x1, y1: y1, x2: x2, y2: y2, stroke: stroke, "stroke-width": w });
+  }
+  function label(x, y, text, anchor, size, fill) {
+    var t = svgEl2("text", { x: x, y: y, "text-anchor": anchor, "font-size": size, fill: fill, "font-family": "Calibri, system-ui, sans-serif" });
+    t.textContent = text;
+    return t;
+  }
+
+  function renderEDA(view) {
+    edaChart.innerHTML = "";
+    var node;
+    if (view === "month") {
+      node = monthlyChart();
+      txt(edaInsight, "August is the busiest month and the riskiest (32.2%); November is the calmest at 21.2%. Volume and risk move together, so a busy month is also a month of exposed rooms.");
+    } else if (view === "lead") {
+      node = hbars(DATA.leadBands.map(function (d) { return { label: d.label + " days", n: d.n, rate: d.rate }; }));
+      txt(edaInsight, "Lead time is the strongest single signal: 21% of bookings made within a week cancel, versus 46% of those made more than a year ahead.");
+    } else if (view === "segment") {
+      node = hbars(DATA.segments);
+      txt(edaInsight, "Online travel agents dominate volume (59% of bookings) and cancel at 35.4% — nearly double the direct channel. Groups are worse still per booking.");
+    } else if (view === "hotel") {
+      node = hbars(DATA.hotels);
+      txt(edaInsight, "The city hotel cancels noticeably more than the resort: business travel is easier to change than a family holiday.");
+    } else {
+      node = hbars(DATA.deposits, { riskColors: true });
+      txt(edaInsight, "Non-refundable bookings cancel at 94.7% — a tiny group (1,038) but a near-certain outcome. Treat it as a flag, not a rule.");
+    }
+    edaChart.appendChild(node);
+  }
+  $("edaTabs").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-view]");
+    if (!b) return;
+    Array.prototype.forEach.call(this.children, function (x) { x.setAttribute("aria-selected", String(x === b)); });
+    renderEDA(b.getAttribute("data-view"));
+  });
+  renderEDA("month");
+
+  /* correlations */
+  (function () {
+    var box = $("corrChart"), max = Math.max.apply(null, DATA.correlations.map(function (d) { return Math.abs(d.value); }));
+    DATA.correlations.forEach(function (d) {
+      var row = el("div");
+      row.style.cssText = "display:grid;grid-template-columns:150px 1fr 48px;align-items:center;gap:10px;margin:9px 0";
+      var name = el("span", null, d.label);
+      name.style.cssText = "font-size:13.5px;color:#516078;text-transform:capitalize;white-space:nowrap;overflow:hidden;text-overflow:ellipsis";
+      var track = el("div");
+      track.style.cssText = "position:relative;height:10px;background:#EDF1F5;border-radius:5px;display:flex";
+      var bar = el("div");
+      var w = Math.abs(d.value) / max * 50;
+      bar.style.cssText = "height:10px;border-radius:5px;width:" + w + "%;" +
+        (d.value < 0 ? "background:#9FB3C8;margin-left:50%;" : "background:#028090;margin-left:" + (50 - w) + "%;");
+      track.style.overflow = "hidden";
+      track.appendChild(bar);
+      var mid = el("div");
+      mid.style.cssText = "position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:#C9D3DE";
+      track.appendChild(mid);
+      var val = el("span", null, d.value.toFixed(2));
+      val.style.cssText = "font-size:13px;color:#64748B;text-align:right;font-variant-numeric:tabular-nums";
+      row.appendChild(name); row.appendChild(track); row.appendChild(val);
+      row.setAttribute("data-tip", d.label + ": " + (d.value > 0 ? "+" : "") + d.value + " correlation with cancelling");
+      box.appendChild(row);
+    });
+  })();
+
+  /* ---------------------------------------------------------- model explorer */
+  var state = { model: DATA.models.find(function (m) { return m.name === "Random forest"; }), cut: 0 };
+  var TEST_N = M.test, TEST_POS = Math.round(M.testRate * M.test);
+
+  function nearestCurve(model, t) {
+    var best = model.curve[0], d = 9;
+    model.curve.forEach(function (r) { var dd = Math.abs(r[0] - t); if (dd < d) { d = dd; best = r; } });
+    return best;
+  }
+  function cmFrom(p, r) {
+    var tp = r * TEST_POS, fp = p > 0 ? tp / p - tp : 0, fn = TEST_POS - tp, tn = TEST_N - tp - fp - fn;
+    return { tp: tp, fp: fp, fn: fn, tn: tn };
+  }
+
+  var curveBox = $("curveChart");
+  function renderCurve() {
+    curveBox.innerHTML = "";
+    var W = 560, H = 300, padL = 44, padR = 16, padT = 16, padB = 34;
+    var iw = W - padL - padR, ih = H - padT - padB;
+    var svg = svgEl(W, H);
+    for (var g = 0; g <= 4; g++) {
+      var y = padT + ih - ih * g / 4;
+      svg.appendChild(line(padL, y, W - padR, y, "#EDF1F5", 1));
+      svg.appendChild(label(padL - 8, y + 4, Math.round(g * 25) + "%", "end", 10.5, "#8A97A6"));
+    }
+    [0.05, 0.25, 0.45, 0.65, 0.85].forEach(function (t) {
+      svg.appendChild(label(padL + iw * (t - 0.05) / 0.9, H - padB + 16, t.toFixed(2), "middle", 10.5, "#8A97A6"));
+    });
+    var series = [
+      { key: 1, color: "#028090" },
+      { key: 2, color: "#1B2A41" },
+      { key: 3, color: "#B7791F" }
+    ];
+    series.forEach(function (s) {
+      var d = state.model.curve.map(function (r, i) {
+        var x = padL + iw * (r[0] - 0.05) / 0.9;
+        var y = padT + ih - r[s.key] * ih;
+        return (i ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1);
+      }).join(" ");
+      svg.appendChild(svgEl2("path", { d: d, fill: "none", stroke: s.color, "stroke-width": 2 }));
+    });
+    var cutX = padL + iw * (state.cut - 0.05) / 0.9;
+    svg.appendChild(svgEl2("line", { x1: cutX, y1: padT, x2: cutX, y2: padT + ih, stroke: "#B23A48", "stroke-width": 1.6, "stroke-dasharray": "4 4" }));
+    var hit = svgEl2("rect", { x: padL, y: padT, width: iw, height: ih, fill: "transparent", style: "cursor:crosshair" });
+    hit.addEventListener("mousemove", function (e) {
+      var box = svg.getBoundingClientRect();
+      var rel = (e.clientX - box.left) / box.width * W;
+      var t = 0.05 + Math.max(0, Math.min(1, (rel - padL) / iw)) * 0.9;
+      var r = nearestCurve(state.model, t);
+      showTip("cutoff " + r[0].toFixed(2) + "<br>precision " + (r[1] * 100).toFixed(0) + "% · recall " + (r[2] * 100).toFixed(0) + "% · F1 " + r[3].toFixed(3), e.clientX, e.clientY);
+    });
+    hit.addEventListener("mouseleave", hideTip);
+    svg.appendChild(hit);
+    curveBox.appendChild(svg);
+  }
+
+  var cutRange = $("cutRange");
+  function renderCut() {
+    var r = nearestCurve(state.model, state.cut);
+    var p = r[1], rec = r[2], f = r[3];
+    var cm = cmFrom(p, rec);
+    var acc = (cm.tp + cm.tn) / TEST_N;
+    txt($("cutVal"), state.cut.toFixed(2));
+    txt($("mP"), pct(p, 0));
+    txt($("mR"), pct(rec, 0));
+    txt($("mF"), f.toFixed(3));
+    txt($("mA"), pct(acc));
+    txt($("cutNote"), state.model.name + " · " +
+      (Math.abs(state.cut - state.model.cutoff) < 0.005
+        ? "this is the cutoff that maximised F1 on the training year."
+        : "the notebook chose " + state.model.cutoff.toFixed(2) + " for this model. You are exploring around it."));
+
+    var grid = $("cmGrid");
+    grid.innerHTML = "";
+    var corner = el("div", "rl", "");
+    grid.appendChild(corner);
+    grid.appendChild(el("div", "h", "predicted: stays"));
+    grid.appendChild(el("div", "h", "predicted: cancels"));
+    var rowA = el("div", "rl", "actual: stayed");
+    grid.appendChild(rowA);
+    cell(grid, fmtInt(cm.tn), "good", "Correctly left alone");
+    cell(grid, fmtInt(cm.fp), "bad", "False alarm — good booking flagged");
+    var rowB = el("div", "rl", "actual: cancelled");
+    grid.appendChild(rowB);
+    cell(grid, fmtInt(cm.fn), "bad", "Missed cancellation");
+    cell(grid, fmtInt(cm.tp), "good", "Caught cancellation");
+    renderCurve();
+  }
+  function cell(grid, value, cls, label) {
+    var c = el("div", "cell " + cls);
+    var b = el("b", null, value);
+    c.appendChild(b);
+    c.appendChild(el("span", null, label));
+    c.style.fontSize = "12px";
+    c.style.color = "#64748B";
+    c.setAttribute("data-tip", label + ": " + value);
+    grid.appendChild(c);
+  }
+  cutRange.addEventListener("input", function () {
+    state.cut = Number(cutRange.value) / 100;
+    renderCut();
+  });
+
+  /* model table */
+  (function () {
+    var tb = $("modelTable").querySelector("tbody");
+    DATA.models.forEach(function (m, i) {
+      var tr = el("tr");
+      if (m === state.model) tr.className = "sel";
+      var td = el("td");
+      td.appendChild(el("div", "nm", m.name));
+      if (i === 0) { var tag = el("span", "tag best", "best F1"); tag.style.marginTop = "4px"; tag.style.display = "inline-block"; td.appendChild(tag); }
+      tr.appendChild(td);
+      tr.appendChild(el("td", null, m.cutoff.toFixed(2)));
+      tr.appendChild(el("td", null, m.precision.toFixed(3)));
+      tr.appendChild(el("td", null, m.recall.toFixed(3)));
+      tr.appendChild(el("td", null, m.f1.toFixed(3)));
+      tr.appendChild(el("td", null, pct(m.accuracy)));
+      tr.addEventListener("click", function () {
+        state.model = m; state.cut = m.cutoff;
+        cutRange.value = String(Math.round(m.cutoff * 100));
+        Array.prototype.forEach.call(tb.children, function (x) { x.classList.toggle("sel", x === tr); });
+        renderCut();
+        document.getElementById("model").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+      });
+      tb.appendChild(tr);
+    });
+  })();
+
+  state.cut = state.model.cutoff;
+  cutRange.value = String(Math.round(state.model.cutoff * 100));
+  renderCut();
+
+  /* ---------------------------------------------------------- calculator */
+  var VOC = DATA.vocab;
+  var inputs = { hotel: "", lead_time: 100, adr: 100, adults: 2, deposit_type: "No Deposit", market_segment: "Online TA" };
+
+  function fillSelect(id, values, selected) {
+    var s = $(id);
+    values.forEach(function (v) {
+      var o = document.createElement("option");
+      o.value = v; o.textContent = v;
+      if (v === selected) o.selected = true;
+      s.appendChild(o);
+    });
+  }
+  fillSelect("inHotel", VOC.categories.hotel, "City Hotel");
+  fillSelect("inAdults", ["1", "2", "3", "4"], "2");
+  fillSelect("inDeposit", VOC.categories.deposit_type, "No Deposit");
+  fillSelect("inSegment", VOC.categories.market_segment.filter(function (v) {
+    return ["Online TA", "Offline TA/TO", "Direct", "Groups", "Corporate", "Complementary", "Aviation"].indexOf(v) >= 0;
+  }), "Online TA");
+
+  var NTREES = 0, OFF, FEA, THR, LV, RGT, VAL;
+
+  function bandFor(lead) {
+    for (var i = 0; i < DATA.bands.length; i++) {
+      if (lead >= DATA.bands[i].lo && lead <= DATA.bands[i].hi) return DATA.bands[i].label;
+    }
+    return DATA.bands[DATA.bands.length - 1].label;
+  }
+
+  function reference(k) {
+    /* same hotel, lead-time band, deposit, segment and guest count; fall back
+       to broader groups when the exact cell is thin */
+    var rows = [
+      [k.hotel, k.band, k.deposit, k.segment, k.adults, "0"],
+      [k.hotel, k.band, k.deposit, k.segment, k.adults, "*"],
+      [k.hotel, k.band, k.deposit, k.segment, "*", "*"],
+      [k.hotel, k.band, k.deposit, "*", "*", "*"]
+    ];
+    for (var i = 0; i < rows.length; i++) {
+      var hit = DATA.lookup[rows[i].join("|")];
+      if (hit && hit.n >= 40) return hit;
+    }
+    return null;
+  }
+
+  function buildVector(input) {
+    var cat = VOC.categories, offset = VOC.numeric.length, dim = offset;
+    VOC.categorical.forEach(function (c) { dim += cat[c].length; });
+    var x = new Float64Array(dim);
+    VOC.numeric.forEach(function (c, i) {
+      var v = input[c];
+      if (v === undefined || v === null || v === "") v = VOC.defaults[c];
+      x[i] = Number(v);
+    });
+    var adrIdx = VOC.numeric.indexOf("adr");
+    if (adrIdx >= 0) x[adrIdx] = Math.min(x[adrIdx], M.adrCap);
+    var pos = offset;
+    VOC.categorical.forEach(function (c) {
+      var v = String(input[c] === undefined ? VOC.defaults[c] : input[c]);
+      var j = cat[c].indexOf(v);
+      if (j >= 0) x[pos + j] = 1;
+      pos += cat[c].length;
+    });
+    return x;
+  }
+
+  function forestPredict(x) {
+    var sum = 0;
+    for (var t = 0; t < NTREES; t++) {
+      var base = OFF[t];
+      var node = base;
+      var guard = 0;
+      while (guard++ < 400) {
+        var f = FEA[node];
+        if (f < 0) break;                 // -2 marks a leaf in sklearn
+        node = base + (x[f] <= THR[node] ? LV[node] : RGT[node]);  // children are tree-relative
+      }
+      sum += VAL[node];
+    }
+    return sum / NTREES;
+  }
+
+  function b64ToBytes(b64) {
+    var bin = atob(b64), n = bin.length, out = new Uint8Array(n);
+    for (var i = 0; i < n; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  async function gunzip(bytes) {
+    var ds = new DecompressionStream("gzip");
+    var stream = new Blob([bytes]).stream().pipeThrough(ds);
+    return new Uint8Array(await new Response(stream).arrayBuffer());
+  }
+
+  async function loadModel() {
+    NTREES = M.trees;
+    OFF = Uint32Array.from(MODEL.offsets);
+    FEA = new Int8Array(await gunzip(b64ToBytes(MODEL.f)));
+    THR = new Float32Array((await gunzip(b64ToBytes(MODEL.t))).buffer);
+    LV = new Uint16Array((await gunzip(b64ToBytes(MODEL.l))).buffer);
+    RGT = new Uint16Array((await gunzip(b64ToBytes(MODEL.r))).buffer);
+    VAL = new Float32Array((await gunzip(b64ToBytes(MODEL.v))).buffer);
+
+    var check = MODEL_TEST();
+    window.__report.predict = forestPredict;
+    window.__report.buildVector = buildVector;
+    window.__report.selftest = check;
+    if (!check.ok) {
+      txt($("outVerdict"), "Model self-check failed — calculator disabled.");
+      txt($("outProb"), "—");
+      console.error("self-check", check);
+      return;
+    }
+    update();
+  }
+
+  function MODEL_TEST() {
+    var worst = 0, fails = 0, detail = [];
+    DATA.selftest.forEach(function (s) {
+      var x = buildVector(s.profile);
+      var p = forestPredict(x);
+      var d = Math.abs(p - s.expected60);
+      worst = Math.max(worst, d);
+      if (d > 0.01) fails++;
+      detail.push({ got: +p.toFixed(4), want: s.expected60, diff: +d.toFixed(4) });
+    });
+    return { ok: fails === 0, worst: +worst.toFixed(4), fails: fails, detail: detail };
+  }
+
+  var calcReady = false;
+  function update() {
+    if (!NTREES) return;
+    var x = buildVector(inputs);
+    var p = forestPredict(x);
+    calcReady = true;
+    txt($("outProb"), (p * 100).toFixed(1) + "%");
+    var v = p < 0.3 ? "Low risk — treat as normal." :
+            p < 0.45 ? "Moderate — worth a reminder before arrival." :
+            p < 0.6 ? "Elevated — consider a deposit or overbooking cushion." :
+            "High — plan for this room to empty.";
+    txt($("outVerdict"), v);
+    $("gaugeMark").style.left = Math.max(0, Math.min(99.4, p * 100)) + "%";
+    $("gaugeCut").style.left = (state.model.cutoff * 100) + "%";
+    $("gaugeCut").title = "cutoff";
+    document.querySelector(".gscale span:nth-child(2)").textContent = "cutoff " + Math.round(state.model.cutoff * 100) + "%";
+
+    var ref = reference({ hotel: inputs.hotel, band: bandFor(inputs.lead_time),
+      deposit: inputs.deposit_type, segment: inputs.market_segment, adults: inputs.adults });
+    if (ref) {
+      txt($("outRef"), pct(ref.rate));
+      txt($("outRefNote"), "across " + fmtInt(ref.n) + " comparable bookings (same hotel, lead-time band, deposit, segment and guest count)");
+    } else {
+      txt($("outRef"), "—");
+      txt($("outRefNote"), "no comparable group in the data");
+    }
+  }
+
+  function readInputs() {
+    inputs.hotel = $("inHotel").value;
+    inputs.lead_time = Number($("inLead").value);
+    inputs.adr = Number($("inAdr").value);
+    inputs.adults = Number($("inAdults").value);
+    inputs.deposit_type = $("inDeposit").value;
+    inputs.market_segment = $("inSegment").value;
+    txt($("inLeadOut"), inputs.lead_time + " d");
+    txt($("inAdrOut"), "€" + inputs.adr);
+    update();
+  }
+  ["inHotel", "inLead", "inAdr", "inAdults", "inDeposit", "inSegment"].forEach(function (id) {
+    $(id).addEventListener("input", readInputs);
+    $(id).addEventListener("change", readInputs);
+  });
+
+  var PRESETS = {
+    early: { hotel: "City Hotel", lead: 10, adr: 100, adults: 2, deposit: "No Deposit", segment: "Online TA" },
+    late: { hotel: "City Hotel", lead: 300, adr: 100, adults: 2, deposit: "No Deposit", segment: "Online TA" },
+    group: { hotel: "Resort Hotel", lead: 200, adr: 60, adults: 4, deposit: "Non Refund", segment: "Groups" }
+  };
+  document.querySelector(".chips").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-preset]");
+    if (!b) return;
+    var p = PRESETS[b.getAttribute("data-preset")];
+    $("inHotel").value = p.hotel;
+    $("inLead").value = p.lead;
+    $("inAdr").value = p.adr;
+    $("inAdults").value = String(p.adults);
+    $("inDeposit").value = p.deposit;
+    $("inSegment").value = p.segment;
+    readInputs();
+  });
+
+  window.__report = {
+    data: DATA,
+    state: state,
+    ready: function () { return calcReady; }
+  };
+  readInputs();
+
+  if (!("DecompressionStream" in window)) {
+    txt($("outVerdict"), "This browser cannot unpack the model — try Chrome, Edge, Firefox or Safari 16.4+.");
+    return;
+  }
+  loadModel().catch(function (err) {
+    txt($("outVerdict"), "Model failed to load: " + err.message);
+    console.error(err);
+  });
+})();
+</script>
+</body>
+</html>
