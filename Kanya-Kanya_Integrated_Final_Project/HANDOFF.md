@@ -15,6 +15,7 @@ Read this file first. It summarises everything done so far, the decisions made, 
 - Everything below is committed and pushed. Local working copy: `C:\Users\User\.config\freebuff-desktop\local-projects\53678b27-...`
 - `skills/` is committed as a folder; the source `.zip` files are NOT tracked (`.gitignore`), so they exist on the original PC only
 - `node_modules/` and `.freebuff/` are ignored. Rebuild the deck with `bun install` then `bun build/gen_ds_deck.js`
+- Teacher's guidelines are committed as `Integrated_Final_Project_Guidelines.txt` (text extracted from the PDF; the original PDF is not in the repo)
 - Commit author is currently the placeholder `Kanya-Kanya <kanya-kanya@users.noreply.github.com>`. Run `git config user.name` / `user.email` before more commits if your name should be on them
 
 ## Files
@@ -26,6 +27,11 @@ Read this file first. It summarises everything done so far, the decisions made, 
 | BA_hotel_bookings.pptx | Business Analytics deck, 21 slides | Done (slides 15 to 17 are dashboard pages, slide 20 is conclusion) |
 | DS_hotel_bookings.pptx | Data Science deck, 23 slides (new) | Built with pptxgenjs, same palette as BA deck. Structure-validated, NOT visually checked (no PowerPoint/LibreOffice on the build machine) |
 | build/gen_ds_deck.js | Generator script for the DS deck | Done. Re-run it instead of hand-editing slides |
+| hotel_bookings_report.html | Interactive HTML report, one offline file, 7.5 MB | Built and browser-tested. Calculator matches sklearn to 4 decimal places |
+| build/export_web_assets.py | Recomputes every number, curve and confusion matrix in the report, and packs the forest | Done. Re-run instead of editing numbers |
+| build/report_template.html | Report markup, CSS and JS with two placeholders | Done |
+| build/build_report.py | Injects the payload and model into the template | Done |
+| Integrated_Final_Project_Guidelines.txt | Teacher's project guidelines (text of the PDF) | Reference, as given |
 | dashboard_import_v2.xlsx | Google Sheets dashboard (import this) | Done, recalculated with zero errors |
 | descriptive_report.md | Descriptive analytics report | Done |
 | data_dictionary.md | 32-column data dictionary | Done |
@@ -77,6 +83,16 @@ Read this file first. It summarises everything done so far, the decisions made, 
 - Demo profile: City Hotel, Online TA, no deposit, 2 adults, ADR 100, typical values for other fields (training median and mode)
 - Checks: 10 days ahead, RF 48.5% (similar bookings actually 42%). 100 days, RF 76.5% (actual 67% for 91-180 days). 300 days, RF 71.5% (actual 71%)
 
+## HTML report (`hotel_bookings_report.html`)
+- One self-contained file, 7.5 MB. No internet, no libraries, no build step to view it. Needs Chrome/Edge/Firefox or Safari 16.4+ (it uses `DecompressionStream`)
+- Sections: hero KPIs, business problem, cleaning stepper (drag 119,390 to 87,229), five EDA tabs with hover counts, cutoff explorer, model table, risk calculator, limitations, references
+- The calculator runs 60 of the notebook's 200 random forest trees. Trees are packed as int8 features / uint16 children / float32 thresholds and rates, gzipped and base64'd, then unpacked in the browser. Probabilities sit within about 2 points of the full forest
+- Under the calculator: the observed cancellation rate for the same hotel, lead-time band, deposit type, market segment, guest count and zero special requests
+- Browser checks done: the page's own self-check against sklearn passes on five profiles (0.4667, 0.7000, 0.9333, 0.0833, 0.6722); tabs, cutoff slider, model-row selection, preset chips and the cleaning slider all respond; no console errors; no horizontal overflow at 1280 px or 390 px
+- NOT checked: hover tooltips, the scroll-triggered fade-ins and print layout. The preview panel was hidden, so scroll events never fired. A 2.6 s fallback reveals everything anyway
+- Rebuild: `python build/export_web_assets.py` then `python build/build_report.py` (needs pandas, numpy, scikit-learn)
+- Covers two guideline items directly: the live model demonstration ("Can you modify an input and demonstrate the output?") and, partly, the interactive dashboard deliverable. The Business Analytics dashboard is still `dashboard_import_v2.xlsx` in Google Sheets
+
 ## Open decisions and tasks
 1. ~~**Confirm the notebook in Colab.**~~ DONE locally: full execution, no errors, all numbers confirmed. Still worth one Run-All in Colab itself to be sure the hosted environment matches (same libraries, ipywidgets render).
 2. ~~**Record final numbers** for the evaluation slides from the Colab output.~~ DONE: the deck uses 0.621 / 0.568 / 0.685 and the 48.5% / 71.5% demo pair, all reproduced by the run.
@@ -86,6 +102,7 @@ Read this file first. It summarises everything done so far, the decisions made, 
 6. **Group work split:** four people, one lead per subject, everyone reviews both.
 7. **Defense prep:** BA defense questions (8) and DS defense questions (7) from the guidelines.
 8. **Google Sheets dashboard:** import dashboard_import_v2.xlsx, widen cut-off column labels, check KPIs.
+9. **Report pass in a real browser window:** hover the charts, scroll through the fades, and print to PDF once to confirm the layout. The live report is `hotel_bookings_report.html`.
 
 ## Known issues and caveats
 - 1,959 bookings have ADR = 0 (kept, may be complimentary stays). Mention on cleaning slide and limitations.
@@ -98,6 +115,8 @@ Read this file first. It summarises everything done so far, the decisions made, 
 - The DS deck was never rendered. No PowerPoint, LibreOffice or PDF tools on the build machine, so layout was checked by geometry (all shapes in bounds, all XML valid) but nobody has seen the slides. Check slides 2, 10, 14 and 20 first: they have the densest cards.
 - The demo numbers on DS slide 19 (48.5% and 71.5%) come from the earlier write-up, not from a fresh run. Confirm them in Colab.
 - `build/preview_deck.js` is an unfinished local attempt to render the pptx to HTML. Not committed, not working.
+- The report is 7.5 MB because the model is embedded in it. For a smaller file change `estimators_[:60]` to `[:40]` in `build/export_web_assets.py` and rebuild (4.9 MB, probabilities drift about 4 points).
+- The report shows the forest's raw probability. For a 100-day City Hotel Online TA booking it says 76.7% where comparable bookings cancel 61.3%. Call it an estimate if asked; the calibration gap is real and documented above.
 
 
 ## Skills to use (now unpacked in `skills/`, committed to the repo)
