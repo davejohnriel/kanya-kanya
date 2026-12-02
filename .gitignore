@@ -22,3 +22,5 @@ node_modules/
 _runs/
 build/shots/
 preview-*.png
+*.pyc
+__pycache__/
