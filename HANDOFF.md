@@ -131,6 +131,13 @@ Read `skills/README.md` first. Then read the SKILL.md for each task before start
 - peer-review-template: group review
 - scikit-learn, statistical-analysis: model and results write-up
 
+## Picking this up without the PC
+- Everything is on GitHub, `main`. Clone it and read this file first; nothing important lives only on the old machine.
+- Works with only a browser or a phone: reading and editing the Markdown files, viewing the decks and the HTML report (GitHub can preview it, or download and open it), reviewing numbers against this file.
+- Needs a computer: running the notebook, rebuilding the decks (`bun build/gen_ds_deck.js`), rebuilding the HTML report (`python build/export_web_assets.py`, `python build/build_report.py`), and the Google Sheets import check.
+- The HTML report opens straight from the repo with no install; the decks need PowerPoint, LibreOffice or Google Slides.
+- Remaining work in priority order: (1) cleaning and transformation documentation, (2) defense answers for the 8 BA and 7 DS questions, (3) dashboard import check, (4) group work split. Everything else is built.
+
 ## Rules for the next AI
 - Use the cleaned numbers above. Never use 37% as the cleaned rate.
 - Do not report the logistic regression's individual-booking probabilities; they overshoot.
