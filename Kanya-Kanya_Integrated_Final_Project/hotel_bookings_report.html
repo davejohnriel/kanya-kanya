@@ -791,7 +791,7 @@ footer{padding:40px 0 60px;border-top:1px solid var(--line);font-size:13.5px;col
       txt(edaInsight, "August is the busiest month and the riskiest (32.2%); November is the calmest at 21.2%. Volume and risk move together, so a busy month is also a month of exposed rooms.");
     } else if (view === "lead") {
       node = hbars(DATA.leadBands.map(function (d) { return { label: d.label + " days", n: d.n, rate: d.rate }; }));
-      txt(edaInsight, "Lead time is the strongest single signal: 21% of bookings made within a week cancel, versus 46% of those made more than a year ahead.");
+      txt(edaInsight, "Lead time is the strongest single signal: 8.4% of bookings made within a week cancel, against 40.8% of those made more than a year ahead. The rate climbs in every band in between.");
     } else if (view === "segment") {
       node = hbars(DATA.segments);
       txt(edaInsight, "Online travel agents dominate volume (59% of bookings) and cancel at 35.4% — nearly double the direct channel. Groups are worse still per booking.");
