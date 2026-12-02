@@ -1,0 +1,90 @@
+# HANDOFF: Integrated Final Project, Kanya-Kanya
+
+Read this file first. It summarises everything done so far, the decisions made, and what remains.
+
+## Project
+- **Group:** Kanya-Kanya
+- **Members:** Johnriel Dave L. Legara, Elaine Ena B. Villaluna, Kenth Escobal, Justine Xander Reyes
+- **Course:** Integrated Final Project, Business Analytics and Data Science (UC Lapu-Lapu and Mandaue)
+- **Topic:** Hotel bookings, cancellation analysis
+- **Dataset:** Hotel Booking Demand (Antonio, de Almeida, and Nunes, 2019, Data in Brief 22, 41-49, https://doi.org/10.1016/j.dib.2018.11.126)
+- **Grading:** Two 100-point subjects, each with a 30-minute presentation (15 talk, 5 demo, 10 questions)
+
+## Files
+| File | Purpose | Status |
+|---|---|---|
+| hotel_bookings.csv | Original data, 119,390 rows, 32 columns | Done |
+| hotel_bookings_cleaned.csv | Cleaned data, 87,229 rows | Done |
+| hotel_bookings_DS.ipynb | Colab notebook: cleaning, EDA, models, demo | Built, tested as script, not yet confirmed in Colab |
+| BA_hotel_bookings.pptx | Business Analytics deck, 21 slides | Done (slides 15 to 17 are dashboard pages, slide 20 is conclusion) |
+| dashboard_import_v2.xlsx | Google Sheets dashboard (import this) | Done, recalculated with zero errors |
+| descriptive_report.md | Descriptive analytics report | Done |
+| data_dictionary.md | 32-column data dictionary | Done |
+
+## Key numbers (cleaned data, use these)
+- Bookings: 87,229. Cancelled: 24,009. Cancellation rate: 27.5%
+- ADR mean: 106.52. Revenue (non-cancelled): 22,967,612. Average lead time: 80.0 days
+- City Hotel 30.1% cancelled (53,274 bookings). Resort Hotel 23.5% (33,955)
+- Online TA 35.4% cancelled. Repeat guests 8%, first-time 28%
+- Note: 37% is the rate in the ORIGINAL file (with duplicates). Do not use it as the cleaned rate.
+
+## Decisions (settled)
+- Target: is_canceled
+- Excluded from model: reservation_status, reservation_status_date (leak the outcome), agent, company (ID codes)
+- Split: chronological. Train on arrival years 2015 and 2016, test on 2017
+- Cleaning: remove exact duplicates (31,994), label blank company "Not applicable", agent "No agent", country "Unknown", fill children with 0, remove negative ADR (1) and zero-guest bookings (166 after de-duplication)
+- Outliers: ADR capped at 99th percentile of TRAINING data for modelling only. Cleaned file keeps the original value
+- Country: top 10 from training data, rest "Other"
+- Models: logistic regression, decision tree, random forest. NO class weighting (it inflated probabilities)
+- Cutoffs: chosen per model on TRAINING data only
+- Metric: F1 primary, with precision, recall, confusion matrix
+
+## Model results (test set, 2017)
+| Model | Cutoff | F1 | Precision | Recall |
+|---|---|---|---|---|
+| Logistic regression | 0.30 | 0.621 | 0.568 | 0.685 |
+| Decision tree | 0.30 | 0.590 | 0.612 | 0.570 |
+| Random forest | 0.42 | 0.572 | 0.650 | 0.510 |
+
+- Logistic regression has the best F1 and is reported as the best model in the table
+- Demo and examples use the RANDOM FOREST because its probabilities matched real rates for similar bookings. Logistic regression overshot them (about 72% vs 39% actual for a 10-day booking)
+- Demo profile: City Hotel, Online TA, no deposit, 2 adults, ADR 100, typical values for other fields (training median and mode)
+- Checks: 10 days ahead, RF 48.5% (similar bookings actually 42%). 100 days, RF 76.5% (actual 67% for 91-180 days). 300 days, RF 71.5% (actual 71%)
+
+## Open decisions and tasks
+1. **Confirm the notebook in Colab.** Run all cells from the top. Check the EDA charts and the two-example table. Send results.
+2. **Record final numbers** for the evaluation slides from the Colab output.
+3. **Build the Data Science deck (23 slides).** Outline: title, BA recap, prediction problem, objectives, dataset, preprocessing, feature engineering, encoding, scaling, integration/reduction, EDA, patterns, correlation, feature relationships, model selection, training/testing, evaluation metrics, model comparison, live demo, business application, limitations and ethics, conclusion, references. Use the same style as BA_hotel_bookings.pptx (pptxgenjs, navy 1B2A41, teal 028090, Cambria titles, Calibri body).
+4. **Cleaning documentation:** row counts and reason for each step (use the cleaning section of the notebook).
+5. **Technical report:** preprocessing, models, evaluation, limitations.
+6. **Group work split:** four people, one lead per subject, everyone reviews both.
+7. **Defense prep:** BA defense questions (8) and DS defense questions (7) from the guidelines.
+8. **Google Sheets dashboard:** import dashboard_import_v2.xlsx, widen cut-off column labels, check KPIs.
+
+## Known issues and caveats
+- 1,959 bookings have ADR = 0 (kept, may be complimentary stays). Mention on cleaning slide and limitations.
+- Non Refund deposit type: 94.7% cancelled. Unusual, verify before presenting as a finding.
+- The Undefined market segment (2 bookings) was removed from the dashboard tables for the chart.
+- The source paper describes 31 variables; our file has 32 because `hotel` was added.
+- Data is 2015 to 2017 only. 2017 is partial (January to August).
+- Demo estimates are model estimates, not exact rates. Say so on the slide.
+- The Kaggle dataset citation: the paper's DOI is 10.1016/j.dib.2018.11.126.
+
+
+## Skills to use (bundled in Kanya-Kanya_skills.zip)
+Unzip Kanya-Kanya_skills.zip and read skills/README.md first. Then read the SKILL.md for each task before starting it:
+- pptx: Data Science deck (23 slides)
+- xlsx: any dashboard workbook change
+- programmatic-eda, exploratory-data-analysis: EDA section
+- data-catalog-entry: data_dictionary.md
+- analysis-assumptions-log: cleaning documentation
+- analysis-qa-checklist: final check of deck, notebook, workbook
+- peer-review-template: group review
+- scikit-learn, statistical-analysis: model and results write-up
+
+## Rules for the next AI
+- Use the cleaned numbers above. Never use 37% as the cleaned rate.
+- Do not report the logistic regression's individual-booking probabilities; they overshoot.
+- Read the relevant skill before producing a file (the pptx skill for slides, the xlsx skill for workbooks, the docx skill for Word).
+- Keep explanations plain and direct. The user prefers short, clear answers and dislikes padding.
+- Ask one question at a time when something is unclear.

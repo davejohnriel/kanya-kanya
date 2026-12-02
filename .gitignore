@@ -1,0 +1,16 @@
+# Freebuff desktop session data
+.freebuff/
+.cloud-attachments/
+
+# Scratch space
+_audit/
+
+# Source archives (contents are extracted into the repo)
+*.zip
+*.tar.gz
+*.tgz
+
+# OS / editor noise
+Thumbs.db
+.DS_Store
+desktop.ini
