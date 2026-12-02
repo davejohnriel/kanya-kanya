@@ -14,3 +14,6 @@ _audit/
 Thumbs.db
 .DS_Store
 desktop.ini
+
+# Node dependencies (reinstall with: bun install)
+node_modules/

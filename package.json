@@ -1,0 +1,8 @@
+{
+  "dependencies": {
+    "pptxgenjs": "^4.0.1"
+  },
+  "devDependencies": {
+    "fast-xml-parser": "^5.12.1"
+  }
+}
