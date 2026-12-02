@@ -17,3 +17,8 @@ desktop.ini
 
 # Node dependencies (reinstall with: bun install)
 node_modules/
+
+# Local notebook runs and preview scratch
+_runs/
+build/shots/
+preview-*.png
