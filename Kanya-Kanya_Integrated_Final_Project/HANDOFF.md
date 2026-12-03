@@ -18,24 +18,47 @@ Read this file first. It summarises everything done so far, the decisions made, 
 - Teacher's guidelines are committed as `Integrated_Final_Project_Guidelines.txt` (text extracted from the PDF; the original PDF is not in the repo)
 - Commit author is currently the placeholder `Kanya-Kanya <kanya-kanya@users.noreply.github.com>`. Run `git config user.name` / `user.email` before more commits if your name should be on them
 
+## Folder layout
+
+The deliverables are split by subject, because each is a separate 100-point submission with its own deliverables list. Each folder is self-contained: it holds the data it needs.
+
+```
+Kanya-Kanya_Integrated_Final_Project/
+├── Business_Analytics/   BA deck, descriptive report, dashboard workbook, both CSVs,
+│                         cleaning documentation, data dictionary
+├── Data_Science/         DS deck, notebook, HTML report, both CSVs,
+│                         cleaning documentation, data dictionary, technical report
+├── Defense/              defense answers, presentation plan, presentation script (docx)
+├── HANDOFF.md
+└── Integrated_Final_Project_Guidelines.txt
+```
+
+The two CSVs and the two Markdown references exist in both subject folders on purpose: `hotel_bookings.csv` and `hotel_bookings_cleaned.csv` are required deliverables in both, and each submission has to open on its own. The copies are byte-identical; git stores one blob for each.
+
+Rebuild paths follow the new layout: `build/gen_ds_deck.js` writes to `Data_Science/`, and both report scripts read and write inside `Data_Science/`.
+
 ## Files
 | File | Purpose | Status |
 |---|---|---|
-| hotel_bookings.csv | Original data, 119,390 rows, 32 columns | Done |
-| hotel_bookings_cleaned.csv | Cleaned data, 87,229 rows | Done |
-| hotel_bookings_DS.ipynb | Colab notebook: cleaning, EDA, models, demo | RUNS END TO END, no errors. Verified 2 Dec 2026 on Python 3.15.2 (pandas 3.1.2, numpy 2.5.5, scikit-learn 1.9.1). Every number matches this file |
-| BA_hotel_bookings.pptx | Business Analytics deck, 21 slides | Done (slides 15 to 17 are dashboard pages, slide 20 is conclusion) |
-| DS_hotel_bookings.pptx | Data Science deck, 23 slides (new) | Built with pptxgenjs, same palette as BA deck. Structure-validated, NOT visually checked (no PowerPoint/LibreOffice on the build machine) |
+| Data_Science/hotel_bookings.csv (copy in Business_Analytics/) | Original data, 119,390 rows, 32 columns | Done |
+| Data_Science/hotel_bookings_cleaned.csv (copy in Business_Analytics/) | Cleaned data, 87,229 rows | Done |
+| Data_Science/hotel_bookings_DS.ipynb | Colab notebook: cleaning, EDA, models, demo | RUNS END TO END, no errors. Verified 2 Dec 2026 on Python 3.15.2 (pandas 3.1.2, numpy 2.5.5, scikit-learn 1.9.1). Every number matches this file |
+| Business_Analytics/BA_hotel_bookings.pptx | Business Analytics deck, 21 slides | Done (slides 15 to 17 are dashboard pages, slide 20 is conclusion) |
+| Data_Science/DS_hotel_bookings.pptx | Data Science deck, 23 slides (new) | Built with pptxgenjs, same palette as BA deck. Structure-validated, NOT visually checked (no PowerPoint/LibreOffice on the build machine) |
 | build/gen_ds_deck.js | Generator script for the DS deck | Done. Re-run it instead of hand-editing slides |
-| hotel_bookings_report.html | Interactive HTML report, one offline file, 7.5 MB | Built and browser-tested. Calculator matches sklearn to 4 decimal places |
+| Data_Science/hotel_bookings_report.html | Interactive HTML report, one offline file, 7.5 MB | Built and browser-tested. Calculator matches sklearn to 4 decimal places |
 | build/export_web_assets.py | Recomputes every number, curve and confusion matrix in the report, and packs the forest | Done. Re-run instead of editing numbers |
 | build/report_template.html | Report markup, CSS and JS with two placeholders | Done |
 | build/build_report.py | Injects the payload and model into the template | Done |
 | Integrated_Final_Project_Guidelines.txt | Teacher's project guidelines (text of the PDF) | Reference, as given |
-| dashboard_import_v2.xlsx | Google Sheets dashboard (import this) | Done, recalculated with zero errors |
-| descriptive_report.md | Descriptive analytics report | Done |
-| technical_report.md | Data Science technical report (problem, preprocessing, models, evaluation, limitations) | Done, written from the verified run |
-| data_dictionary.md | 32-column data dictionary | Done |
+| Business_Analytics/dashboard_import_v2.xlsx | Google Sheets dashboard (import this) | Done, recalculated with zero errors |
+| Business_Analytics/descriptive_report.md | Descriptive analytics report | Done |
+| Business_Analytics/cleaning_and_transformation.md (copy in Data_Science/) | Cleaning and transformation documentation: row counts, reason per step, modelling-only transforms, assumptions log | Done |
+| Defense/defense_answers.md | Defense answers: the 8 BA and 7 DS questions from the guidelines, with the verified numbers | Done |
+| Defense/presentation_plan.md | Rubric coverage map, four-person speaking split with timings, demo scripts, Q&A routing, rehearsal plan, glossary | Done |
+| Defense/presentation_script.docx | Word script to read from: per-speaker lines for both sessions, demo clicks, Q&A routing, the 10 numbers to memorise | Done, 4 pages |
+| Data_Science/technical_report.md | Data Science technical report (problem, preprocessing, models, evaluation, limitations) | Done, written from the verified run |
+| Business_Analytics/data_dictionary.md (copy in Data_Science/) | 32-column data dictionary | Done |
 
 ## Key numbers (cleaned data, use these)
 - Bookings: 87,229. Cancelled: 24,009. Cancellation rate: 27.5%
@@ -98,10 +121,10 @@ Read this file first. It summarises everything done so far, the decisions made, 
 1. ~~**Confirm the notebook in Colab.**~~ DONE locally: full execution, no errors, all numbers confirmed. Still worth one Run-All in Colab itself to be sure the hosted environment matches (same libraries, ipywidgets render).
 2. ~~**Record final numbers** for the evaluation slides from the Colab output.~~ DONE: the deck uses 0.621 / 0.568 / 0.685 and the 48.5% / 71.5% demo pair, all reproduced by the run.
 3. ~~**Build the Data Science deck (23 slides).**~~ DONE: `DS_hotel_bookings.pptx`, generated by `build/gen_ds_deck.js`. Same palette and fonts as the BA deck. Still needs a human pass in PowerPoint for visual overflow (see known issues).
-4. **Cleaning documentation:** row counts and reason for each step (use the cleaning section of the notebook).
+4. ~~**Cleaning documentation:** row counts and reason for each step (use the cleaning section of the notebook).~~ DONE: `cleaning_and_transformation.md`.
 5. ~~**Technical report:** preprocessing, models, evaluation, limitations.~~ DONE: `technical_report.md`. Convert to PDF or Word only if the teacher asks for that format.
-6. **Group work split:** four people, one lead per subject, everyone reviews both.
-7. **Defense prep:** BA defense questions (8) and DS defense questions (7) from the guidelines.
+6. ~~**Group work split:** four people, one lead per subject, everyone reviews both.~~ DONE: `presentation_plan.md`, Part B (per-slide speakers and timings).
+7. ~~**Defense prep:** BA defense questions (8) and DS defense questions (7) from the guidelines.~~ DONE: `defense_answers.md`.
 8. **Google Sheets dashboard:** import dashboard_import_v2.xlsx, widen cut-off column labels, check KPIs.
 9. **Report pass in a real browser window:** hover the charts, scroll through the fades, and print to PDF once to confirm the layout. The live report is `hotel_bookings_report.html`.
 
@@ -113,7 +136,7 @@ Read this file first. It summarises everything done so far, the decisions made, 
 - Data is 2015 to 2017 only. 2017 is partial (January to August).
 - Demo estimates are model estimates, not exact rates. Say so on the slide.
 - The Kaggle dataset citation: the paper's DOI is 10.1016/j.dib.2018.11.126.
-- The DS deck was never rendered. No PowerPoint, LibreOffice or PDF tools on the build machine, so layout was checked by geometry (all shapes in bounds, all XML valid) but nobody has seen the slides. Check slides 2, 10, 14 and 20 first: they have the densest cards.
+- ~~The DS deck was never rendered.~~ Both decks have now been rendered slide by slide in PowerPoint (3 Dec 2026). DS fixes: slide 13 chart labels no longer collide with the bars, slide 21 ADR-0 count corrected to 1,643, slide 23 DOI moved to its own line. BA fix: slide 10 now states range, variance and why mode is not reported. Both decks are visually clean.
 - The demo numbers on DS slide 19 (48.5% and 71.5%) come from the earlier write-up, not from a fresh run. Confirm them in Colab.
 - `build/preview_deck.js` is an unfinished local attempt to render the pptx to HTML. Not committed, not working.
 - The report is 7.5 MB because the model is embedded in it. For a smaller file change `estimators_[:60]` to `[:40]` in `build/export_web_assets.py` and rebuild (4.9 MB, probabilities drift about 4 points).
@@ -136,7 +159,7 @@ Read `skills/README.md` first. Then read the SKILL.md for each task before start
 - Works with only a browser or a phone: reading and editing the Markdown files, viewing the decks and the HTML report (GitHub can preview it, or download and open it), reviewing numbers against this file.
 - Needs a computer: running the notebook, rebuilding the decks (`bun build/gen_ds_deck.js`), rebuilding the HTML report (`python build/export_web_assets.py`, `python build/build_report.py`), and the Google Sheets import check.
 - The HTML report opens straight from the repo with no install; the decks need PowerPoint, LibreOffice or Google Slides.
-- Remaining work in priority order: (1) cleaning and transformation documentation, (2) defense answers for the 8 BA and 7 DS questions, (3) dashboard import check, (4) group work split. Everything else is built.
+- Remaining work in priority order: (1) Google Sheets dashboard import check (a demo depends on it), (2) one Colab Run-All of the notebook (the other demo depends on it), (3) rehearse `presentation_plan.md`. Documentation, defense answers and the speaking split are written; everything else is built.
 
 ## Rules for the next AI
 - Use the cleaned numbers above. Never use 37% as the cleaned rate.

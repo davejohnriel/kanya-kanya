@@ -21,7 +21,7 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import f1_score, precision_score, recall_score, confusion_matrix
 
 ROOT = Path(__file__).resolve().parent.parent
-PROJ = ROOT / "Kanya-Kanya_Integrated_Final_Project"
+PROJ = ROOT / "Kanya-Kanya_Integrated_Final_Project" / "Data_Science"
 SEED = 42
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
           "August", "September", "October", "November", "December"]

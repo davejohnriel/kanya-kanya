@@ -15,6 +15,9 @@ Thumbs.db
 .DS_Store
 desktop.ini
 
+# Office lock files (created while a deck or workbook is open)
+~$*
+
 # Node dependencies (reinstall with: bun install)
 node_modules/
 

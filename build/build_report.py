@@ -16,7 +16,7 @@ html = (tpl
         .replace("__PAYLOAD__", json.dumps(payload, separators=(",", ":")))
         .replace("__MODEL__", json.dumps(model, separators=(",", ":"))))
 
-out = ROOT / "Kanya-Kanya_Integrated_Final_Project" / "hotel_bookings_report.html"
+out = ROOT / "Kanya-Kanya_Integrated_Final_Project" / "Data_Science" / "hotel_bookings_report.html"
 out.write_text(html, encoding="utf-8")
 print(f"wrote {out.relative_to(ROOT)}  {out.stat().st_size / 1024 / 1024:.2f} MB")
 print("rows", payload["meta"]["clean"], "trees", model["offsets"][-1] and len(model["offsets"]) - 1)

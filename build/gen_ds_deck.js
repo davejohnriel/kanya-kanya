@@ -466,6 +466,7 @@ const table = (s, x, y, w, rows, colW, fontSize = 12) => {
     catAxisLabelFontFace: "+mn-lt", catAxisLabelFontSize: 10.5, catAxisLabelColor: INK,
     valAxisLabelFontFace: "+mn-lt", valAxisLabelFontSize: 10, valAxisLabelColor: MUTED,
     valAxisMinVal: -0.3, valAxisMaxVal: 0.3,
+    catAxisLabelPos: "low",
     valGridLine: { color: PALE, size: 1 }, catGridLine: { style: "none" },
     valAxisLineShow: false, catAxisLineShow: false,
   });
@@ -695,7 +696,7 @@ const table = (s, x, y, w, rows, colW, fontSize = 12) => {
     "2015-2017 only, and 2017 stops in August: any drift after 2017 is untested",
     "Two Portuguese hotels: a chain in another market may not transfer",
     "The 1,038 Non Refund bookings cancel 94.7% of the time; this is unusual and unverified as policy",
-    "1,959 bookings with ADR 0 are kept as likely comps; their cancellation behaviour may differ",
+    "1,643 bookings with ADR 0 are kept as likely comps; their cancellation behaviour may differ",
     "Associations, not causes. The model cannot say a deposit rule would reduce cancellation",
   ], 12.5);
 
@@ -749,7 +750,7 @@ const table = (s, x, y, w, rows, colW, fontSize = 12) => {
   lead(s, "Everything used here is public.");
 
   const refs = [
-    ["Antonio, N., de Almeida, A. and Nunes, L. (2019).", "Hotel booking demand datasets. Data in Brief, 22, 41-49. https://doi.org/10.1016/j.dib.2018.11.126"],
+    ["Antonio, N., de Almeida, A. and Nunes, L. (2019).", "Hotel booking demand datasets. Data in Brief, 22, 41-49.\nhttps://doi.org/10.1016/j.dib.2018.11.126"],
     ["Hotel Booking Demand dataset.", "Kaggle. https://www.kaggle.com/datasets (search \"Hotel Booking Demand\")"],
     ["scikit-learn developers.", "scikit-learn: machine learning in Python. https://scikit-learn.org"],
     ["Pedregosa, F. et al. (2011).", "Scikit-learn: Machine learning in Python. Journal of Machine Learning Research, 12, 2825-2830."],
@@ -759,10 +760,10 @@ const table = (s, x, y, w, rows, colW, fontSize = 12) => {
     const y = 1.9 + i * 0.95;
     s.addText(`${i + 1}.`, { x: 0.65, y, w: 0.4, h: 0.35, fontFace: BODY, fontSize: 13, bold: true, color: TEAL, margin: 0, isTextBox: true });
     s.addText(r[0], { x: 1.1, y, w: 11.2, h: 0.35, fontFace: BODY, fontSize: 13, bold: true, color: INK, margin: 0, isTextBox: true });
-    s.addText(r[1], { x: 1.1, y: y + 0.32, w: 11.2, h: 0.45, fontFace: BODY, fontSize: 12, color: MUTED, margin: 0, isTextBox: true });
+    s.addText(r[1], { x: 1.1, y: y + 0.32, w: 11.2, h: 0.6, fontFace: BODY, fontSize: 12, color: MUTED, margin: 0, isTextBox: true });
   });
 
   s.addText("Reproducible from: hotel_bookings.csv, hotel_bookings_DS.ipynb, and the project skills folder.", { x: 0.65, y: 6.5, w: 11.9, h: 0.4, fontFace: BODY, fontSize: 11, italic: true, color: MUTED, margin: 0, isTextBox: true });
 }
 
-pres.writeFile({ fileName: "Kanya-Kanya_Integrated_Final_Project/DS_hotel_bookings.pptx" }).then((f) => console.log("WROTE", f));
+pres.writeFile({ fileName: process.env.DECK_OUT || "Kanya-Kanya_Integrated_Final_Project/Data_Science/DS_hotel_bookings.pptx" }).then((f) => console.log("WROTE", f));
