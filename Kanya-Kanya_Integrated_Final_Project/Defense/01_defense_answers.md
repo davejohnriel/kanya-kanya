@@ -1,7 +1,7 @@
 # Defense Answers
 
 **Project:** Hotel booking cancellations, Kanya-Kanya
-**Source of questions:** `Integrated_Final_Project_Guidelines.txt` (Business Analytics defense questions 1-8, Data Science defense questions 1-7)
+**Source of questions:** `00_Integrated_Final_Project_Guidelines.txt` (Business Analytics defense questions 1-8, Data Science defense questions 1-7)
 **Rule for answers:** every number here is from the cleaned file of 87,229 bookings. Never quote 37% as the cleaned rate; that is the original file with duplicates.
 
 ---
@@ -60,7 +60,7 @@ Every recommendation traces to a measured difference, not an opinion:
 - **Re-confirmation 30 days out** — the same lead-time gradient: risk climbs steadily with time to arrival, so the nudge is aimed at the window where risk is already high.
 - **Overbooking in July and August** — August is the highest-cancellation month at 32.2%, July 31.8%, against 21.2% in November.
 - **Prioritise repeat guests** — repeat guests cancel at 7.7% versus 28.3% first-time.
-- **Watch the high-price band** — ADR 150 and above cancels at 35.1% versus 22.5% under 100.
+- **Watch the high-price band** — ADR 150 and above cancels at 35.0% versus 22.4% under 100.
 
 What the data cannot show is that a deposit policy *causes* fewer cancellations. These are associations. We say that explicitly rather than promising a result.
 
@@ -68,7 +68,7 @@ What the data cannot show is that a deposit policy *causes* fewer cancellations.
 
 It replaces a monthly report with a self-service view: one page showing bookings, cancellations, revenue, ADR and lead time, filterable by hotel, month and segment. Three concrete benefits:
 
-1. **Same numbers, one source.** Report, dashboard and deck all read `hotel_bookings_cleaned.csv`, so a meeting cannot start with two different cancellation rates.
+1. **Same numbers, one source.** Report, dashboard and deck all read `02_hotel_bookings_cleaned.csv`, so a meeting cannot start with two different cancellation rates.
 2. **Faster diagnosis.** When a month looks bad, the manager sees whether it is one segment, one hotel or one lead-time band instead of asking for a new extract.
 3. **Policy testing before commitment.** Because the drivers are visible, a deposit or overbooking change can be argued with numbers instead of intuition.
 
@@ -113,7 +113,7 @@ The cost: 2017 runs only to August, and it cancels more often than the training 
 
 **Leakage:** the two status columns were excluded. ADR cap and country grouping were computed on the training data only, then applied to the test set. All preprocessing — encoding and scaling — sits inside a scikit-learn `Pipeline` / `ColumnTransformer`, so it is fitted on training folds and applied to test data, never fitted on test data.
 
-**Overfitting:** the chronological split is the main defence. The decision tree is depth-capped at 8. The random forest averages 200 trees. Cutoffs are tuned on training F1, not test F1. And no class weighting was used, which is why the probabilities stay close to observed rates — if we had overfitted to the minority class, the demo numbers would have been inflated.
+**Overfitting:** the chronological split is the main defence. The decision tree is depth-capped at 8. The random forest averages 200 trees. Cutoffs are tuned on training F1, not test F1. And no class weighting was used: the demo's estimate combines the forest with the rate for comparable bookings, and a weighted model would have inflated both.
 
 ### 5. Which model performed best and why?
 
@@ -129,17 +129,19 @@ At its cutoff the logistic model catches 6,924 of 10,106 cancellations while wro
 
 Why it wins: the strongest signals are close to monotonic — longer lead time, higher price, more previous cancellations — which is exactly the shape a linear model captures once the categorical columns are one-hot encoded. The random forest is the most precise (0.650) but the least sensitive (0.510), so it misses more cancellations.
 
-The gap between first and third is 0.049 F1, which is small enough that no model is disqualified on score alone — so we also consider calibration. That is why the live demo uses the random forest: its probabilities matched real rates for comparable bookings, while the logistic model's individual probabilities overshot (about 72% against 39% actual for a 10-day booking). F1 measures ranking at one cutoff; the demo needs trustworthy probabilities. Both statements are true, and we say both.
+The gap between first and third is 0.049 F1, which is small enough that no model is disqualified on score alone — so we also consider calibration. That is why the live demo quotes the forest combined with the rate for comparable bookings: the quoted estimate matches what similar bookings actually did (53.4% against 53.5% at 10 days, 70.9% against 70.9% at 300 days), while either model alone would be off on some profiles (the forest alone scores 76.5% where comparable 100-day bookings cancelled 61.2%; the logistic model alone about 72% against 39%). F1 measures ranking at one cutoff; the demo needs a number the hotel can trust. Both statements are true, and we say both.
 
 ### 6. Can you modify an input and demonstrate the output?
 
 Yes — three ways, depending on the room.
 
-- **Notebook:** section 9 has ipywidgets sliders for hotel, lead time, ADR, adults, deposit and segment; the probability updates as you move them.
-- **HTML report** (`hotel_bookings_report.html`): the "Score a booking" calculator runs 60 of the forest's 200 trees in the browser, offline. Default profile — City Hotel, Online TA, no deposit, 2 adults, ADR 100, 100 days out — returns 76.7%, and comparable bookings actually cancelled 61.3%.
-- **Slides:** DS slide 19 holds one booking fixed and changes only lead time: 10 days → 48.5%, 300 days → 71.5%. Similar bookings cancelled 42% and 71% of the time.
+- **Notebook:** section 9 has ipywidgets sliders for hotel, lead time, ADR, adults, deposit and segment; the estimate updates as you move them.
+- **HTML report** (`07_hotel_bookings_report.html`): the "Score a booking" calculator runs 60 of the forest's 200 trees in the browser, offline. Default profile — City Hotel, Online TA, no deposit, 2 adults, ADR 100, 100 days out — returns 61.5%, the same as the notebook, and comparable bookings actually cancelled 61.2%. The 300-day case is 70.8% on the page against 70.9% in the notebook.
+- **Slides:** DS slide 19 holds one booking fixed and changes only lead time: 10 days → 53.4%, 300 days → 70.9%. Similar bookings cancelled 53.5% and 70.9% of the time.
 
-Say "estimate" while demonstrating. The calibration gap on the 100-day profile is real and documented; the 10-day and 300-day estimates track actual rates closely.
+Say "estimate" while demonstrating. The quoted number combines the forest's probability with the rate for comparable bookings, so on these profiles it matches what similar bookings actually did.
+
+**If they ask why the two numbers differ by 0.3 points** (61.5% against 61.2%): they measure slightly different things. The 61.5% is the forest's score for one specific booking — the model also knows the country, month, price and guest count. The 61.2% is the average outcome of 2,663 similar bookings, not one booking. Those are not the same group, so a third of a point apart is expected rather than an error, and both round to about 61%. The cutoff and F1 use the model's ranking, not this number. If the panel wants one figure, say "about 61%" — it is right either way.
 
 ### 7. How can the organization use the model?
 
@@ -163,12 +165,12 @@ Boundaries to state out loud: the model is an estimate from two hotels in 2015-2
 | Hotel | City 30.1% (53,274) · Resort 23.5% (33,955) |
 | Segment | Online TA 35.4% (59% of bookings) · Corporate 12.1% |
 | Lead time bands | 16.4% · 32.0% · 35.0% · 39.7% |
-| ADR bands | 22.5% · 31.9% · 35.1% |
+| ADR bands | 22.4% · 31.9% · 35.0% |
 | Repeat vs first-time | 7.7% vs 28.3% |
 | Special requests | none 33.3% · two or more 20.4% |
 | Monthly high / low | August 32.2% · November 21.2% |
 | Revenue (non-cancelled) | 22,967,612 · ADR mean 106.52 · median 98.20 |
 | Train / test | 55,597 @ 25.0% · 31,632 @ 31.9% (2017) |
 | Best model | Logistic regression, F1 0.621 / P 0.568 / R 0.685 at cutoff 0.30 |
-| Demo (forest) | 10 days 48.5% (actual 42%) · 300 days 71.5% (actual 71%) |
+| Demo estimate | 10 days 53.4% (actual 53.5%) · 300 days 70.9% (actual 70.9%) |
 | Never-cancels baseline | 72.5% accuracy — the number any model must beat |

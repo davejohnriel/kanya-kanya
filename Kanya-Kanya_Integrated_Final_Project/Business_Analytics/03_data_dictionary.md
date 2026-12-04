@@ -1,7 +1,7 @@
 # Data Dictionary: Hotel Booking Demand
 
 **Source:** Antonio, N., de Almeida, A., and Nunes, L. (2019). Hotel booking demand datasets. *Data in Brief*, 22, 41-49. https://doi.org/10.1016/j.dib.2018.11.126
-**Files:** `hotel_bookings.csv` (original, 119,390 rows) and `hotel_bookings_cleaned.csv` (cleaned, 87,229 rows)
+**Files:** `01_hotel_bookings.csv` (original, 119,390 rows) and `02_hotel_bookings_cleaned.csv` (cleaned, 87,229 rows)
 **Grain:** One row = one hotel booking, captured the day before arrival.
 **Target variable:** `is_canceled`
 **Columns:** 32 (the source paper describes 31 variables; `hotel` was added to tell the two hotels apart)

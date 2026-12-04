@@ -1,6 +1,6 @@
-"""Build the data payload for hotel_bookings_report.html.
+"""Build the data payload for 07_hotel_bookings_report.html.
 
-Runs the same cleaning and modelling as hotel_bookings_DS.ipynb, then writes
+Runs the same cleaning and modelling as 05_hotel_bookings_DS.ipynb, then writes
   build/web_payload.json   - aggregates, cutoff curves, confusion matrices, vocab
   build/web_model.json     - gzip+base64 of 60 trees from the notebook's random forest
 Everything the page shows is recomputed here from the CSVs; nothing is typed in.
@@ -43,7 +43,7 @@ def band_of(lead):
 
 
 # ---------------------------------------------------------------- cleaning
-raw = pd.read_csv(PROJ / "hotel_bookings.csv", na_values=["NULL"])
+raw = pd.read_csv(PROJ / "01_hotel_bookings.csv", na_values=["NULL"])
 raw_rows = len(raw)
 dupes = int(raw.duplicated().sum())
 df = raw.drop_duplicates().copy()
@@ -171,7 +171,7 @@ for cols in (["hotel", "band", "deposit_type", "market_segment", "adults", "sr"]
     for key, series in wide.groupby(cols, observed=True)["is_canceled"]:
         parts = [str(p) for p in (key if isinstance(key, tuple) else (key,))]
         parts += ["*"] * (6 - len(parts))
-        lookup["|".join(parts)] = {"n": int(series.size), "rate": round(float(series.mean()), 4)}
+        lookup["|".join(parts)] = {"n": int(series.size), "rate": round(float(series.mean()), 5)}
 
 # ---------------------------------------------------------------- forest export (60 of 200)
 rf = models["Random forest"].named_steps["model"]

@@ -4,7 +4,7 @@
 **Group:** Kanya-Kanya — Johnriel Dave L. Legara, Elaine Ena B. Villaluna, Kenth Escobal, Justine Xander Reyes
 **Subject:** Data Science (companion to the Business Analytics deck and report)
 **Data:** Hotel Booking Demand dataset (Antonio, de Almeida and Nunes, 2019)
-**Notebook:** `hotel_bookings_DS.ipynb` · **Companion tool:** `hotel_bookings_report.html`
+**Notebook:** `05_hotel_bookings_DS.ipynb` · **Companion tool:** `07_hotel_bookings_report.html`
 
 ---
 
@@ -30,7 +30,7 @@ The Business Analytics study established that 27.5% of bookings at the two hotel
 - **Raw file:** 119,390 rows × 32 columns, arrivals from July 2015 to August 2017, two Portuguese hotels (one city, one resort).
 - **Cleaned file:** 87,229 rows × 32 columns (Section 3).
 - **Types:** 20 numeric, 12 categorical or date. `arrival_date_year`, `arrival_date_month`, `arrival_date_week_number` and `arrival_date_day_of_month` give the time dimension; `is_canceled` is the binary target.
-- **Versions kept:** `hotel_bookings.csv` (original) and `hotel_bookings_cleaned.csv` (cleaned), both in the repository, with `data_dictionary.md` describing every column.
+- **Versions kept:** `01_hotel_bookings.csv` (original) and `02_hotel_bookings_cleaned.csv` (cleaned), both in the repository, with `03_data_dictionary.md` describing every column.
 
 **Columns deliberately excluded from modelling**
 
@@ -160,26 +160,26 @@ Reading it: of 10,106 cancellations in 2017 the model catches 6,924 and misses 3
 
 **The decision tree sits in the middle** and is the easiest to draw on a slide (depth 8, 239 nodes).
 
-**Why the demonstration uses the forest, not the F1 winner.** Ranking is not the only job. Quoting a probability to a manager requires the probability itself to be trustworthy:
+**Why the demonstration quotes the forest combined with comparable bookings.** Ranking is not the only job. Quoting a probability to a manager requires the number itself to be trustworthy:
 
-| Lead time | Random forest | Comparable bookings actually cancelled |
-|---|---|---|
-| 10 days | 48.5% | 42% |
-| 100 days | 76.5% | 67% (91–180 day band) |
-| 300 days | 71.5% | 71% |
+| Lead time | Forest alone | Quoted estimate | Comparable bookings actually cancelled |
+|---|---|---|---|
+| 10 days | 48.5% | 53.4% | 53.5% (1,766 bookings) |
+| 100 days | 76.5% | 61.5% | 61.2% (2,663 bookings) |
+| 300 days | 71.5% | 70.9% | 70.9% (1,119 bookings) |
 
-The logistic model overshoots badly on individual bookings — about 72% for a booking whose comparable group cancels 39% of the time — because its linear form cannot express the interaction between lead time and segment. This is why the notebook reports logistic regression as the best classifier by F1 but demonstrates with the forest. Saying both, plainly, is stronger than claiming one model wins everything.
+The forest's own probability overshoots on an individual profile — 76.5% for the 100-day booking where comparable bookings cancelled 61.2% — because the score mixes lead time, channel, price and season while a cell of comparable bookings does not. So the quoted estimate is a weighted average of the forest's probability and the observed rate for comparable bookings (same hotel, lead-time band, deposit type, market segment and guest count), with the comparable group weighted as 40 extra bookings. Where the group is large the data dominates, so the quoted number equals what similar bookings actually did; the model only steadies thin cells. The logistic model overshoots far more on its own — about 72% where comparable bookings cancel 39% — which is why the notebook reports logistic regression as the best classifier by F1 but demonstrates with this estimate.
 
 ---
 
 ## 10. Demonstration and deployment
 
-The notebook demonstrates the model interactively with `ipywidgets`, and `hotel_bookings_report.html` packages the same idea so it can be shown without Colab:
+The notebook demonstrates the model interactively with `ipywidgets`, and `07_hotel_bookings_report.html` packages the same idea so it can be shown without Colab:
 
-- The page runs **60 of the 200 trees** of the trained forest, packed as typed arrays (int8 features, uint16 child indices, float32 thresholds and leaf rates), gzipped and base64-encoded, then unpacked in the browser. Probabilities differ from the full forest by about 2 points on average; the page states this.
-- Inputs: hotel, lead time, ADR, adults, deposit type, market segment. Outputs: probability, a verbal band, and the observed cancellation rate for comparable bookings (same hotel, lead-time band, deposit, segment and guest count).
+- The page runs **60 of the 200 trees** of the trained forest, packed as typed arrays (int8 features, uint16 child indices, float32 thresholds and leaf rates), gzipped and base64-encoded, then unpacked in the browser.
+- Inputs: hotel, lead time, ADR, adults, deposit type, market segment. Outputs: the combined estimate, a verbal band, and the observed cancellation rate for comparable bookings (same hotel, lead-time band, deposit type, market segment and guest count).
 - The page runs a self-check against the Python model on load and disables the calculator if the five reference profiles ever disagree.
-- On a 100-day City Hotel online-agency booking the tool reports 76.7% against 61.3% observed for the nearest comparable group — an overshoot worth acknowledging out loud rather than hiding.
+- On a 100-day City Hotel online-agency booking the page reports 61.5% against 61.2% observed for the nearest comparable group, so the quoted number matches what similar bookings actually did. On the 300-day profile it reports 70.8% against 70.9% — a tenth of a point away, because it runs 60 trees instead of 200.
 
 ---
 
@@ -201,7 +201,7 @@ The model is a decision aid. It does not decide who is refused, and it should ne
 - **2017 is incomplete** (January to August) and its cancellation rate is 31.9% against 25.0% in training. The model underestimates risk on newer data; performance will drift.
 - **Correlation is not cause.** Long lead times predict cancellation; forcing shorter lead times would not reduce it.
 - **Thin groups with strong signals.** Non-refundable deposits (1,038 bookings, 94.7% cancelled) and parking requests (0 of 7,306 cancelled) can teach a model near-certain rules from few cases.
-- **Probability calibration is imperfect** at moderate risk (Section 9). Report forecasts as estimates with a band, not as facts.
+- **The quoted estimate leans on comparable bookings.** Where a comparable group is thin, the forest's probability carries more weight, and the forest alone overshoots at moderate risk (Section 9). Report forecasts as estimates, not as facts.
 - **Excluded rows matter.** 31,994 duplicates and 167 impossible bookings were removed; if the duplicates were genuine repeat entries, the true rate would differ.
 - **Fairness and privacy.** The dataset contains no names, but it does contain country and market segment. Using a risk score to refuse service, or to charge guests differently by nationality, would be unfair and legally exposed under EU rules. The score belongs in capacity and deposit policy, not in individual treatment. No personal data is stored in this project beyond the published, anonymised dataset.
 
@@ -209,9 +209,9 @@ The model is a decision aid. It does not decide who is refused, and it should ne
 
 ## 13. Reproducibility
 
-- Notebook: `hotel_bookings_DS.ipynb`, executed end to end on Python 3.15.2 with pandas 3.1.2, numpy 2.5.5, scikit-learn 1.9.1, matplotlib 3.11.2, seaborn 0.13.2.
+- Notebook: `05_hotel_bookings_DS.ipynb`, executed end to end on Python 3.15.2 with pandas 3.1.2, numpy 2.5.5, scikit-learn 1.9.1, matplotlib 3.11.2, seaborn 0.13.2.
 - Seed: 42 for every model and split.
-- The notebook regenerates `hotel_bookings_cleaned.csv`; the regenerated file matches the committed one in every cell value.
+- The notebook regenerates `02_hotel_bookings_cleaned.csv`; the regenerated file matches the committed one in every cell value.
 - The HTML report is rebuilt from the data by `build/export_web_assets.py` then `build/build_report.py`; no number in the page is typed by hand.
 - All figures in this report were taken from the executed notebook and re-checked against the CSVs.
 

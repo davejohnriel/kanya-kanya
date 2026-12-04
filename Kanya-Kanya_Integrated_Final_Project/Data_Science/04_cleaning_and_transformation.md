@@ -2,8 +2,8 @@
 
 **Project:** Hotel booking cancellations, Kanya-Kanya Integrated Final Project
 **Dataset:** Hotel Booking Demand (Antonio, de Almeida and Nunes, 2019, *Data in Brief* 22, 41-49, doi:10.1016/j.dib.2018.11.126)
-**Files:** `hotel_bookings.csv` (original, 119,390 rows) → `hotel_bookings_cleaned.csv` (87,229 rows)
-**Reproduce with:** `hotel_bookings_DS.ipynb`, cell 6 (cleaning), cell 19 (modelling transformations). Every count below is printed by that cell.
+**Files:** `01_hotel_bookings.csv` (original, 119,390 rows) → `02_hotel_bookings_cleaned.csv` (87,229 rows)
+**Reproduce with:** `05_hotel_bookings_DS.ipynb`, cell 6 (cleaning), cell 19 (modelling transformations). Every count below is printed by that cell.
 **Analyst:** Kanya-Kanya (Johnriel Dave L. Legara, Elaine Ena B. Villaluna, Kenth Escobal, Justine Xander Reyes)
 
 ---
@@ -54,7 +54,7 @@ The cleaned file is the version used for the Business Analytics report and the d
 
 ## 4. Transformations applied for modelling only
 
-These are applied in the notebook and are not written back to `hotel_bookings_cleaned.csv`.
+These are applied in the notebook and are not written back to `02_hotel_bookings_cleaned.csv`.
 
 | Transformation | Value | Why |
 |---|---|---|
@@ -81,7 +81,7 @@ These are applied in the notebook and are not written back to `hotel_bookings_cl
 
 1. Row arithmetic closes: 119,390 − 31,994 − 167 = 87,229.
 2. The cleaned file has no negative ADR, no zero-guest booking and no empty cell.
-3. Re-running the cleaning cell reproduces 87,229 rows; the committed `hotel_bookings_cleaned.csv` matches the notebook output in every cell value (the file hash differs only because of float text formatting).
+3. Re-running the cleaning cell reproduces 87,229 rows; the committed `02_hotel_bookings_cleaned.csv` matches the notebook output in every cell value (the file hash differs only because of float text formatting).
 4. The cancelled count (24,009) and rate (27.5%) in the cleaned file match the KPIs in the report, the dashboard and both decks.
 
 ## 7. Assumptions log
@@ -98,4 +98,4 @@ These are applied in the notebook and are not written back to `hotel_bookings_cl
 | 8 | The Non Refund 94.7% rate (1,038 bookings) is a real pattern, not a data error | Small group, extreme rate; the deposit column is otherwise consistent | Low | Medium — quoted only as a limitation, never as a recommendation | No |
 | 9 | 2015–2017 data from two Portuguese hotels transfers to the reader's context | Same source paper documents the collection method | Low | High — the reason the deck is explicit about scope | Not possible with this dataset |
 
-Assumptions 8 and 9 are the two open items. Both are stated as limitations in the DS deck (slide 21) and in `technical_report.md` rather than presented as findings.
+Assumptions 8 and 9 are the two open items. Both are stated as limitations in the DS deck (slide 21) and in `06_technical_report.md` rather than presented as findings.

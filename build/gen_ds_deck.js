@@ -632,11 +632,11 @@ const table = (s, x, y, w, rows, colW, fontSize = 12) => {
   const s = pres.addSlide({ masterName: "LIGHT" });
   kicker(s, "Live demo");
   title(s, "Same booking, one field changed");
-  lead(s, "Notebook section 9: sliders for hotel, lead time, ADR, adults, deposit and segment. The demo below is the random forest.");
+  lead(s, "Notebook section 9: sliders for hotel, lead time, ADR, adults, deposit and segment. The demo below pairs the random forest with the rate for comparable bookings.");
 
   const ex = [
-    ["Booking A", "Lead time 10 days", "48.5%", "Similar bookings actually cancelled 42% of the time", TEAL],
-    ["Booking B", "Lead time 300 days", "71.5%", "Similar bookings actually cancelled 71% of the time", NAVY],
+    ["Booking A", "Lead time 10 days", "53.4%", "Similar bookings actually cancelled 53.5% of the time", TEAL],
+    ["Booking B", "Lead time 300 days", "70.9%", "Similar bookings actually cancelled 70.9% of the time", NAVY],
   ];
   ex.forEach((e, i) => {
     const x = 0.65 + i * 6.05;
@@ -649,11 +649,11 @@ const table = (s, x, y, w, rows, colW, fontSize = 12) => {
   });
 
   s.addText("Profile held constant in both: City Hotel, Online TA, no deposit, 2 adults, ADR 100, typical values elsewhere. Only lead time changes.", { x: 0.65, y: 4.65, w: 11.9, h: 0.45, fontFace: BODY, fontSize: 12.5, color: INK, margin: 0, isTextBox: true });
-  s.addText("These are model estimates, not exact rates. The notebook shows the live widget; this slide is a fixed pair for the presentation.", { x: 0.65, y: 5.15, w: 11.9, h: 0.45, fontFace: BODY, fontSize: 12, italic: true, color: MUTED, margin: 0, isTextBox: true });
+  s.addText("The estimate combines the forest's probability with the observed rate for comparable bookings, so the pair on stage matches what similar bookings actually did. The notebook shows the live widget; this slide is a fixed pair for the presentation.", { x: 0.65, y: 5.15, w: 11.9, h: 0.45, fontFace: BODY, fontSize: 12, italic: true, color: MUTED, margin: 0, isTextBox: true });
 
   card(s, 0.65, 5.7, 11.9, 1.05, "F7F1E8");
   s.addText("Why the forest is on stage, not the winning model", { x: 0.9, y: 5.78, w: 11.4, h: 0.3, fontFace: BODY, fontSize: 11, bold: true, color: "7A4A12", margin: 0, isTextBox: true });
-  s.addText("Its scores tracked the real rates for comparable bookings, while the logistic model's individual probabilities overshot badly. The logistic model still wins on F1, and both statements are true: F1 measures ranking at one cutoff, not the calibration a demo needs.", { x: 0.9, y: 6.06, w: 11.4, h: 0.6, fontFace: BODY, fontSize: 11, color: INK, margin: 0, isTextBox: true, valign: "top" });
+  s.addText("On its own the forest overshoots too: a 100-day City Hotel online-agency booking scores about 77% where comparable bookings cancelled 61%. So the estimate combines the model with those comparable bookings. The logistic model still wins on F1, and both statements are true: F1 measures ranking at one cutoff, not the number a demo needs.", { x: 0.9, y: 6.06, w: 11.4, h: 0.6, fontFace: BODY, fontSize: 11, color: INK, margin: 0, isTextBox: true, valign: "top" });
 }
 
 // =========================================================
@@ -763,7 +763,7 @@ const table = (s, x, y, w, rows, colW, fontSize = 12) => {
     s.addText(r[1], { x: 1.1, y: y + 0.32, w: 11.2, h: 0.6, fontFace: BODY, fontSize: 12, color: MUTED, margin: 0, isTextBox: true });
   });
 
-  s.addText("Reproducible from: hotel_bookings.csv, hotel_bookings_DS.ipynb, and the project skills folder.", { x: 0.65, y: 6.5, w: 11.9, h: 0.4, fontFace: BODY, fontSize: 11, italic: true, color: MUTED, margin: 0, isTextBox: true });
+  s.addText("Reproducible from: 01_hotel_bookings.csv, 05_hotel_bookings_DS.ipynb, and the project skills folder.", { x: 0.65, y: 6.5, w: 11.9, h: 0.4, fontFace: BODY, fontSize: 11, italic: true, color: MUTED, margin: 0, isTextBox: true });
 }
 
-pres.writeFile({ fileName: process.env.DECK_OUT || "Kanya-Kanya_Integrated_Final_Project/Data_Science/DS_hotel_bookings.pptx" }).then((f) => console.log("WROTE", f));
+pres.writeFile({ fileName: process.env.DECK_OUT || "Kanya-Kanya_Integrated_Final_Project/Data_Science/08_DS_hotel_bookings.pptx" }).then((f) => console.log("WROTE", f));

@@ -45,7 +45,7 @@ ADR has a mean of 106.52, a median of 98.20, and a standard deviation of 54.89. 
 
 **Lead time.** Cancellation rises as lead time grows: 16.4% for 0 to 30 days, 32.0% for 31 to 90 days, 35.0% for 91 to 180 days, and 39.7% for more than 180 days.
 
-**Price.** Higher-priced bookings cancel more often: 22.5% for ADR under 100, 31.9% for 100 to 149, and 35.1% for 150 and above.
+**Price.** Higher-priced bookings cancel more often: 22.4% for ADR under 100, 31.9% for 100 to 149, and 35.0% for 150 and above.
 
 **Guest history.** Repeat guests cancel at 7.7%, compared with 28.3% for first-time guests.
 

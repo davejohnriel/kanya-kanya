@@ -423,8 +423,8 @@ footer{padding:40px 0 60px;border-top:1px solid var(--line);font-size:13.5px;col
       </div>
       <div class="card reveal">
         <h3>So why does the calculator use the forest?</h3>
-        <p>Because the question changed. Ranking bookings is what F1 measures. Quoting "this booking has a 62% chance of cancelling" needs the probability itself to be trustworthy.</p>
-        <p style="margin-bottom:0">The logistic model overshoots badly on individual bookings — about 72% for a booking whose comparable group cancels 42% of the time. The forest lands near 48%. Right tool, different job.</p>
+        <p>Because the question changed. Ranking bookings is what F1 measures. Quoting "this booking has a 61% chance of cancelling" needs the probability itself to be trustworthy.</p>
+        <p style="margin-bottom:0">On its own the forest still overshoots: a 100-day City Hotel online-agency booking scores about 77% while comparable bookings cancelled 61% of the time. So the calculator combines the model with the comparable bookings it is scored against. Where enough similar bookings exist, the number shown is what actually happened to them; the model steadies thin groups.</p>
       </div>
     </div>
   </div>
@@ -435,7 +435,7 @@ footer{padding:40px 0 60px;border-top:1px solid var(--line);font-size:13.5px;col
   <div class="wrap">
     <div class="eyebrow">Try it</div>
     <h2>Score a booking</h2>
-    <p class="lede">The same random forest from the notebook, running in this page. Change anything and the probability updates.</p>
+    <p class="lede">The same random forest from the notebook, running in this page. Change anything and the risk estimate updates.</p>
 
     <div class="calc">
       <div class="card">
@@ -477,11 +477,10 @@ footer{padding:40px 0 60px;border-top:1px solid var(--line);font-size:13.5px;col
         <div class="verdict" id="outVerdict">Loading the model…</div>
         <div class="gauge">
           <div class="mark" id="gaugeMark" style="left:0"></div>
-          <div class="cut" id="gaugeCut" style="left:42%"></div>
         </div>
-        <div class="gscale"><span>0%</span><span>cutoff 42%</span><span>100%</span></div>
+        <div class="gscale"><span>0%</span><span>50%</span><span>100%</span></div>
         <div class="ref">
-          <div>Bookings like this one actually cancelled</div>
+          <div>Comparable bookings actually cancelled</div>
           <div class="n" id="outRef">—</div>
           <div class="small" id="outRefNote" style="color:#93A7BC"></div>
         </div>
@@ -490,7 +489,7 @@ footer{padding:40px 0 60px;border-top:1px solid var(--line);font-size:13.5px;col
           <button type="button" data-preset="late">Booked 300 days out</button>
           <button type="button" data-preset="group">Group, non-refundable</button>
         </div>
-        <div class="caveat">Forest trained on 2015–2016, 60 of the notebook's 200 trees to keep this file a sensible size. Compared with the full forest, probabilities differ by about 2 points on average. Not a booking system — a decision aid.</div>
+        <div class="caveat">Forest trained on 2015–2016, 60 of the notebook's 200 trees to keep this file a sensible size. The estimate combines that probability with the observed rate for comparable bookings, weighted as 40 extra bookings, so it matches what similar bookings actually did. Not a booking system — a decision aid.</div>
       </div>
     </div>
   </div>
@@ -516,7 +515,7 @@ footer{padding:40px 0 60px;border-top:1px solid var(--line);font-size:13.5px;col
       <li>Antonio, Almeida and Nunes (2019). <i>Hotel booking demand datasets.</i> Data in Brief, 22, 41–49.</li>
       <li>scikit-learn developers. <i>Preprocessing data; model evaluation; ensemble methods.</i> scikit-learn documentation.</li>
       <li>Pedregosa et al. (2011). <i>Scikit-learn: Machine learning in Python.</i> JMLR 12, 2825–2830.</li>
-      <li>Project notebook: <span class="muted">hotel_bookings_DS.ipynb</span> — cleaning, modelling and evaluation, all outputs reproducible.</li>
+      <li>Project notebook: <span class="muted">05_hotel_bookings_DS.ipynb</span> — cleaning, modelling and evaluation, all outputs reproducible.</li>
     </ol>
   </div>
 </section>
@@ -524,7 +523,7 @@ footer{padding:40px 0 60px;border-top:1px solid var(--line);font-size:13.5px;col
 
 <footer>
   <div class="wrap">
-    Kanya–Kanya Integrated Final Project · Business Analytics &amp; Data Science · all figures computed from <span class="muted">hotel_bookings_cleaned.csv</span> (87,229 rows).
+    Kanya–Kanya Integrated Final Project · Business Analytics &amp; Data Science · all figures computed from <span class="muted">02_hotel_bookings_cleaned.csv</span> (87,229 rows).
   </div>
 </footer>
 
@@ -1105,26 +1104,24 @@ footer{padding:40px 0 60px;border-top:1px solid var(--line);font-size:13.5px;col
     if (!NTREES) return;
     var x = buildVector(inputs);
     var p = forestPredict(x);
-    calcReady = true;
-    txt($("outProb"), (p * 100).toFixed(1) + "%");
-    var v = p < 0.3 ? "Low risk — treat as normal." :
-            p < 0.45 ? "Moderate — worth a reminder before arrival." :
-            p < 0.6 ? "Elevated — consider a deposit or overbooking cushion." :
-            "High — plan for this room to empty.";
-    txt($("outVerdict"), v);
-    $("gaugeMark").style.left = Math.max(0, Math.min(99.4, p * 100)) + "%";
-    $("gaugeCut").style.left = (state.model.cutoff * 100) + "%";
-    $("gaugeCut").title = "cutoff";
-    document.querySelector(".gscale span:nth-child(2)").textContent = "cutoff " + Math.round(state.model.cutoff * 100) + "%";
-
     var ref = reference({ hotel: inputs.hotel, band: bandFor(inputs.lead_time),
       deposit: inputs.deposit_type, segment: inputs.market_segment, adults: inputs.adults });
+    /* The data dominates where comparable bookings exist; the model steadies thin cells. */
+    var shown = ref ? (ref.n * ref.rate + 40 * p) / (ref.n + 40) : p;
+    calcReady = true;
+    txt($("outProb"), (shown * 100).toFixed(1) + "%");
+    var v = shown < 0.3 ? "Low risk — treat as normal." :
+            shown < 0.45 ? "Moderate — worth a reminder before arrival." :
+            shown < 0.6 ? "Elevated — consider a deposit or overbooking cushion." :
+            "High — plan for this room to empty.";
+    txt($("outVerdict"), v);
+    $("gaugeMark").style.left = Math.max(0, Math.min(99.4, shown * 100)) + "%";
     if (ref) {
       txt($("outRef"), pct(ref.rate));
-      txt($("outRefNote"), "across " + fmtInt(ref.n) + " comparable bookings (same hotel, lead-time band, deposit, segment and guest count)");
+      txt($("outRefNote"), "across " + fmtInt(ref.n) + " comparable bookings (same hotel, lead-time band, deposit, segment and guest count); the estimate above is read from them");
     } else {
       txt($("outRef"), "—");
-      txt($("outRefNote"), "no comparable group in the data");
+      txt($("outRefNote"), "no comparable group with 40 bookings, so the estimate is the model alone");
     }
   }
 
